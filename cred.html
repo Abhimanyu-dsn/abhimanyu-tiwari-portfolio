@@ -41,14 +41,14 @@ a.glow:hover{transform:translateY(-2px)}
 /* Glossy cards with a revolving border (same treatment as Home v2) */
 @property --glow-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes glow-spin{to{--glow-a:360deg}}
-.glow{position:relative;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(27,27,33,.06),0 12px 32px -14px rgba(108,60,245,.32)}
+.glow{position:relative;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(27,27,33,.06),0 12px 32px -14px rgba(27,27,33,.14)}
 .glow::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--glow-a),rgba(108,60,245,.14) 0deg,rgba(108,60,245,.14) 240deg,#B9A2FF 290deg,var(--grad-start) 325deg,#FFFFFF 342deg,rgba(108,60,245,.14) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:glow-spin 5s linear infinite;pointer-events:none;z-index:3}
 .glow::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.14) 28%,rgba(255,255,255,0) 46%);pointer-events:none;z-index:2}
 .glow:nth-child(2)::before{animation-delay:-1.7s}.glow:nth-child(3)::before{animation-delay:-3.3s}.glow:nth-child(4)::before{animation-delay:-4.4s}.glow:nth-child(5)::before{animation-delay:-2.5s}.glow:nth-child(6)::before{animation-delay:-0.8s}
 /* v2 shared: floating glass bar, vibrant CTA, crisp gloss, tighter rhythm */
-header .m3-filled{background-image:linear-gradient(120deg,var(--grad-start) 0%,#9B3CF2 55%,var(--grad-end) 100%) !important;box-shadow:0 10px 24px -8px rgba(108,60,245,.6)}
-header .m3-filled:hover{box-shadow:0 14px 30px -8px rgba(217,50,138,.6)}
-.glass-bar{background:rgba(255,255,255,.52);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px -12px rgba(108,60,245,.35),0 2px 6px rgba(27,27,33,.06)}
+header .m3-filled{background-image:linear-gradient(120deg,var(--grad-start) 0%,var(--grad-start) 55%,var(--grad-end) 100%) !important;box-shadow:0 4px 12px -6px rgba(27,27,33,.25)}
+header .m3-filled:hover{box-shadow:0 6px 16px -6px rgba(27,27,33,.3)}
+.glass-bar{background:rgba(255,255,255,.52);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px -12px rgba(27,27,33,.12),0 2px 6px rgba(27,27,33,.06)}
 .purse-btn{position:relative;transition:transform .25s ease}
 .purse-btn::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(108,60,245,.45);animation:purse-ping 2.4s ease-out infinite;pointer-events:none}
 .purse-btn:hover{transform:translateY(-2px) scale(1.05)}
@@ -86,7 +86,7 @@ header .m3-filled:hover{box-shadow:0 14px 30px -8px rgba(217,50,138,.6)}
 .fx-learn li::before{content:counter(fxl,decimal-leading-zero);font-size:var(--fs-label);font-weight:700;color:var(--md-primary);letter-spacing:0.08em}
 /* 11 next */
 .fx-next{border-top:1px solid #E3E1EC;padding:96px 0 48px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px;align-items:center;background:var(--md-surface)}
-.fx-cta{align-self:flex-start;height:52px;padding:0 24px 0 28px;border-radius:26px;background:linear-gradient(120deg,var(--grad-start) 0%,#9B3CF2 55%,var(--grad-end) 100%);color:#FFFFFF !important;font-size:var(--fs-label);font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 10px 24px -8px rgba(108,60,245,.6)}
+.fx-cta{align-self:flex-start;height:52px;padding:0 24px 0 28px;border-radius:26px;background:linear-gradient(120deg,var(--grad-start) 0%,var(--grad-start) 55%,var(--grad-end) 100%);color:#FFFFFF !important;font-size:var(--fs-label);font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 4px 12px -6px rgba(27,27,33,.25)}
 .fx-next-img{display:block;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(27,27,33,.07),0 40px 70px -36px rgba(48,20,120,.4);transition:transform .3s ease}
 .fx-next-img:hover{transform:translateY(-4px)}
 .fx-next-img img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}

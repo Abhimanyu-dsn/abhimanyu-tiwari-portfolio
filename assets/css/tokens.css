@@ -50,7 +50,7 @@
 
   /* Accent gradient (purple → pink; racing reds in the dark theme) */
   --grad-start: #6C3CF5;
-  --grad-end: #D9328A;
+  --grad-end: #6C3CF5;
 
   /* Minimum touch target (WCAG 2.5.5 / HIG) */
   --tap: 44px;

@@ -212,7 +212,7 @@
 [data-theme="dark"] .fx-notif { background: #191919 !important; box-shadow: 0 0 0 1px #303030 !important; }
 [data-theme="dark"] .fx-tags li.dash { border-color: #4A4A4A; }
 [data-theme="dark"] .fx-old .fx-big { color: #5C5C5C; }
-[data-theme="dark"] .fx-new .fx-big { background: linear-gradient(120deg, #FF3B30, #E10600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="dark"] .fx-new .fx-big { background: none; color: #FF3B30; -webkit-text-fill-color: #FF3B30; }
 [data-theme="dark"] .fx-steps::before { background: #303030; }
 [data-theme="dark"] .fx-new .fx-steps::before { background: linear-gradient(90deg, #B00500, #E10600); }
 [data-theme="dark"] .fx-steps li::before { background: #101010; border-color: #5C5C5C; }
@@ -240,7 +240,7 @@
 [data-theme="dark"] .sw-skip { color: #E6E6E6; }
 [data-theme="dark"] .sw-ph { background: repeating-linear-gradient(45deg, #1E1E1E 0 12px, #181818 12px 24px) !important; }
 [data-theme="dark"] .sw-facts > div { background: #1E1E1E; border-color: #303030; }
-[data-theme="dark"] .sw-page .fx-stat b { background: linear-gradient(120deg, #FF3B30 10%, #E10600 90%); -webkit-background-clip: text; background-clip: text; }
+[data-theme="dark"] .sw-page .fx-stat b { background: none; color: #FF3B30; -webkit-text-fill-color: #FF3B30; }
 [data-theme="dark"] .sw-page .fx-tags li.dash { border-color: #4A4A4A; }
 [data-theme="dark"] .sw-page .fx-notif > i { background: #E10600; }
 [data-theme="dark"] .sw-page .fx-learn li { border-bottom-color: #303030; }
@@ -332,3 +332,11 @@ html.rv-pending header, html.rv-pending main, html.rv-pending footer, html.rv-pe
 
 /* anchor jumps stop below the sticky header */
 html { scroll-padding-top: 96px; }
+
+/* unslop pass: no wallet ping, no spinning card borders */
+.purse-btn::after { display: none !important; animation: none !important; }
+.glow::before, #highlights-grid > div::before, section[aria-labelledby="testi-title"] figure::before { animation: none !important; }
+
+/* Light theme: one solid violet accent, quiet hairlines, neutral shadows */
+:root:not([data-theme="dark"]) .glow { box-shadow: 0 1px 2px rgba(27, 27, 33, .05), 0 10px 28px -14px rgba(27, 27, 33, .14) !important; }
+:root:not([data-theme="dark"]) .glow::before { background: rgba(27, 27, 33, .09) !important; }
