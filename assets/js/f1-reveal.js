@@ -1,6 +1,6 @@
 /* Page-load reveal: once the loader lifts, the page's blocks wave in one by one along a
    diagonal (top-left to bottom-right), each one unfurling from its left edge like a flag on a
-   pole. Blocks further down wave in the same way as they scroll into view.
+   pole. Blocks further down fade up softly as they scroll into view.
    In the dark F1 theme a chequered streak sweeps the diagonal ahead of them.
    Off with prefers-reduced-motion (the <head> script then never hides anything). */
 (function () {
@@ -33,8 +33,18 @@
     });
   }
 
-  function play(el, delay) {
+  // sections further down: a calm fade-up, medium pace
+  var FADE = [
+    { opacity: 0, transform: 'translate3d(0,32px,0)' },
+    { opacity: 1, transform: 'none' }
+  ];
+
+  function play(el, delay, soft) {
     el.classList.remove('rv-wait');
+    if (soft) {
+      el.animate(FADE, { duration: 700, delay: delay, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' });
+      return;
+    }
     var o = el.style.transformOrigin;
     el.style.transformOrigin = '0% 50%';
     var a = el.animate(FRAMES, { duration: DUR, delay: delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
@@ -51,6 +61,13 @@
     }).sort(function (a, b) { return a.d - b.d; }).forEach(function (u, i) {
       play(u.el, base + Math.min(u.d * DIAG, 900) + Math.min(i * STEP, 700) * 0.5);
     });
+  }
+
+  // scrolled-into-view batch: top-to-bottom, left-to-right, short stagger
+  function fadeIn(els) {
+    els.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, t: r.top, l: r.left }; })
+      .sort(function (a, b) { return (a.t - b.t) || (a.l - b.l); })
+      .forEach(function (u, i) { play(u.el, Math.min(i * 90, 450), true); });
   }
 
   function sweep() {
@@ -87,7 +104,7 @@
       entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); } });
       if (queue.length && !queued) {
         queued = true;
-        requestAnimationFrame(function () { queued = false; var b = queue; queue = []; wave(b, 0); });
+        requestAnimationFrame(function () { queued = false; var b = queue; queue = []; fadeIn(b); });
       }
     }, { rootMargin: '0px 0px -6% 0px' });
     later.forEach(function (el) { io.observe(el); });
