@@ -165,7 +165,9 @@
 [data-theme="dark"] #highlights-grid>div::before,
 [data-theme="dark"] section[aria-labelledby="testi-title"] figure::before { background: rgba(255, 255, 255, .06) !important; }
 [data-theme="dark"] #highlights-grid>div::after,
+[data-theme="dark"] .glow::after,
 [data-theme="dark"] section[aria-labelledby="testi-title"] figure::after { background: linear-gradient(155deg, rgba(225, 6, 0, .1) 0%, transparent 40%) !important; }
+[data-theme="dark"] .glow::after { background: radial-gradient(120% 90% at 0% 0%, rgba(225, 6, 0, .16) 0%, rgba(225, 6, 0, .05) 35%, transparent 60%), linear-gradient(160deg, transparent 55%, rgba(0, 0, 0, .35) 100%) !important; }
 [data-theme="dark"] #highlights-grid>div:hover,
 [data-theme="dark"] .glow:hover { box-shadow: inset 0 0 0 1px rgba(225, 6, 0, .5), 0 18px 40px -18px rgba(225, 6, 0, .45) !important; }
 [data-theme="dark"] section[aria-labelledby="testi-title"] blockquote { color: #E6E6E6; }
@@ -313,3 +315,20 @@ html.f1-loading body > *:not(.f1x) { visibility: hidden; }
 html.f1-loading body::after {
   content: ""; position: fixed; inset: 0; z-index: 2147482000; background: #080808;
 }
+
+/* ---- Page-load flag-wave reveal (assets/js/f1-reveal.js) ---- */
+html.rv-pending header, html.rv-pending main, html.rv-pending footer, html.rv-pending .theme-btn { opacity: 0; }
+.rv-wait { opacity: 0; }
+.rv-flag {
+  position: fixed; left: 50%; top: 50%; z-index: 40; pointer-events: none;
+  width: 240vmax; height: 72px; margin: -36px 0 0 -120vmax;
+  background: repeating-conic-gradient(#FFFFFF 0 25%, #0B0B0B 0 50%) 0 0 / 24px 24px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent), linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  box-shadow: 0 0 0 6px rgba(225, 6, 0, .7);
+  opacity: 0;
+}
+@media (max-width: 760px) { .rv-flag { height: 48px; margin-top: -24px; background-size: 16px 16px; } }
+
+/* anchor jumps stop below the sticky header */
+html { scroll-padding-top: 96px; }

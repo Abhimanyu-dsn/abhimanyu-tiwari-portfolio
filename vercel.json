@@ -1,4 +1,8 @@
 {
   "version": 2,
-  "cleanUrls": false
+  "cleanUrls": false,
+  "redirects": [
+    { "source": "/experiments.html", "destination": "/#experiments", "permanent": true },
+    { "source": "/experiments", "destination": "/#experiments", "permanent": true }
+  ]
 }

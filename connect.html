@@ -1,9 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>try{var d=document.documentElement;if(localStorage.getItem("theme")==="dark")d.dataset.theme="dark";var home=/(^|\/)(index\.html)?$/.test(location.pathname);if((home||sessionStorage.getItem("f1-intro")!=="1")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("f1-loading");setTimeout(function(){d.classList.remove("f1-loading")},4500)}}catch(e){}</script>
-
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("rv-pending");setTimeout(function(){d.classList.remove("rv-pending")},7000)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connect — Abhimanyu Tiwari</title>
 <meta name="description" content="Product designer in Bangalore designing everyday products for India’s next billion users. Case studies for CRED, Zepto, FlytBase, Chomp and BattleXO.">
@@ -14,122 +13,120 @@
 <meta property="og:url" content="https://abhimanyu-tiwari-portfolio.vercel.app/connect.html">
 <meta property="og:image" content="https://abhimanyu-tiwari-portfolio.vercel.app/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#6C3CF5">
+<meta name="theme-color" content="#080808">
 <link rel="icon" href="assets/v2/abhi-photo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&amp;display=swap">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <style>
-body{margin:0;background:#FFFFFF}
-a{color:#6C3CF5}a:hover{color:#5223D6}
-.ms{display:inline-block;flex:none;width:1em;height:1em;font-size:var(--fs-title-sm);vertical-align:-0.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.cn-row{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 20px 12px 12px;border-radius:20px;background:#FFFFFF;border:1px solid #E7E4F0;text-decoration:none;color:#1B1B21;box-shadow:0 1px 2px rgba(27,27,33,.04),0 10px 24px -18px rgba(48,20,120,.35);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-.cn-row:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 40%,#E7E4F0);box-shadow:0 16px 30px -18px color-mix(in srgb,var(--c) 70%,transparent);color:#1B1B21}
-.cn-row:focus-visible{outline:3px solid #6C3CF5;outline-offset:2px}
-.cn-ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#FFFFFF)}
-.cn-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cn-t b{font-size:var(--fs-body);font-weight:700}
-.cn-t span{font-size:var(--fs-label);color:#5D5E68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cn-row>.ms{color:#8F909A}
-/* ---------- Responsive layer (tablet + mobile) ---------- */
-img{max-width:100%}
-/* 3D wallet overlay */
-html.wallet-open{overflow:hidden}
-.wallet-dialog{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#E4DFD7;overflow:hidden}
-.wallet-dialog[open]{animation:wallet-in .35s ease both}
-.wallet-dialog::backdrop{background:rgba(20,14,40,.5)}
-@keyframes wallet-in{from{opacity:0}}
-.wallet-dialog iframe{display:block;width:100%;height:100%;border:0}
-.wallet-close{position:absolute;top:18px;left:24px;z-index:2;height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid rgba(29,26,22,.22);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#1D1A16;font:600 14px/1 'Plus Jakarta Sans',system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.wallet-close:hover{background:rgba(255,255,255,.9)}
-.wallet-close:focus-visible{outline:3px solid #6C3CF5;outline-offset:2px}
-@media (prefers-reduced-motion: reduce){.wallet-dialog[open]{animation:none}}
-/* Tablet */
-@media (max-width: 1023px){
-  header>div{gap:8px !important}
-  .glass-bar[style*="justify-content: space-between"]{gap:8px !important}
-  #work a.m3-card[style*="flex-wrap"]>div{padding:28px !important}
+/* Connect page (opened by scanning the QR on the ID cards): always the F1 look */
+:root{--red:#E10600;--red-text:#FF3B30;--bg:#080808;--line:#262626;--grey:#A5A5A5}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:#FFFFFF;font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.ms{display:inline-block;flex:none;width:1em;height:1em;font-size:20px;vertical-align:-0.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 14px;border-radius:8px;background:var(--red);color:#FFFFFF;font-weight:700;text-decoration:none}
+.skip-link:focus{top:24px}
+/* backdrop: carbon weave, a red glow from the top, speed streaks */
+.cn-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(90% 55% at 50% -8%,rgba(225,6,0,.34),rgba(225,6,0,.06) 55%,transparent 75%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.35) 0 2px,transparent 2px 6px),var(--bg)}
+.cn-bg i{position:absolute;left:110%;height:2px;width:46vw;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(225,6,0,.75),transparent);transform:rotate(-12deg);animation:cn-streak 3.6s linear infinite;opacity:0}
+.cn-bg i:nth-child(1){top:14%;animation-delay:0s}
+.cn-bg i:nth-child(2){top:38%;animation-delay:1.3s;width:30vw}
+.cn-bg i:nth-child(3){top:63%;animation-delay:2.4s}
+.cn-bg i:nth-child(4){top:86%;animation-delay:.7s;width:24vw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+@keyframes cn-streak{0%{left:110%;opacity:0}10%{opacity:1}60%{opacity:1}100%{left:-60%;opacity:0}}
+.cn-flag{position:fixed;left:0;right:0;top:0;height:14px;z-index:2;background:repeating-conic-gradient(#FFFFFF 0 25%,#0B0B0B 0 50%) 0 0/14px 14px;box-shadow:0 2px 0 var(--red)}
+.cn-wrap{position:relative;z-index:1;min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;justify-content:center;padding:56px 20px 40px}
+main{width:100%;max-width:460px;display:flex;flex-direction:column;gap:28px}
+/* driver card */
+.cn-driver{position:relative;display:flex;align-items:center;gap:18px;padding:20px 20px 20px 24px;border-radius:6px 18px 18px 6px;background:linear-gradient(100deg,rgba(24,24,24,.96),rgba(14,14,14,.92));border:1px solid var(--line);border-left:0;box-shadow:0 24px 50px -24px rgba(0,0,0,.95);overflow:hidden}
+.cn-driver::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+.cn-driver::after{content:"";position:absolute;right:-30px;top:0;bottom:0;width:120px;background:linear-gradient(100deg,transparent 0 30%,rgba(225,6,0,.9) 30% 44%,transparent 44% 56%,rgba(225,6,0,.45) 56% 64%,transparent 64%);transform:skewX(-18deg);opacity:.55;pointer-events:none}
+.cn-photo{position:relative;z-index:1;flex:none;display:block;border-radius:50%}
+.cn-photo img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:center 20%;display:block;box-shadow:0 0 0 3px #0B0B0B,0 0 0 5px var(--red),0 14px 34px -10px rgba(225,6,0,.7)}
+.cn-photo:focus-visible{outline:3px solid #FFFFFF;outline-offset:4px}
+.cn-id{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cn-tag{align-self:flex-start;font:italic 800 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;background:var(--red);color:#FFFFFF;padding:5px 8px;border-radius:3px}
+.cn-id h1{margin:0;font:italic 800 clamp(26px,7.4vw,32px)/1.02 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.cn-id h1 span{display:block;color:var(--red-text)}
+.cn-id p{margin:0;font-size:13px;font-weight:500;color:var(--grey)}
+/* timing tower */
+.cn-tower{display:flex;flex-direction:column;gap:10px}
+.cn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.cn-head h2{margin:0;font:italic 800 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.cn-head h2::before{content:"";display:inline-block;width:22px;height:4px;margin-right:10px;vertical-align:middle;background:var(--red);transform:skewX(-30deg)}
+.cn-head span{font:700 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.12em;color:var(--grey)}
+.cn-head span b{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#2BD96B;box-shadow:0 0 8px #2BD96B;vertical-align:1px;animation:cn-live 1.6s ease-in-out infinite}
+@keyframes cn-live{50%{opacity:.35}}
+.cn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cn-row{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:0 16px 0 0;border-radius:4px 14px 14px 4px;background:linear-gradient(100deg,#171717,#111111);border:1px solid var(--line);text-decoration:none;color:#FFFFFF !important;overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.cn-row::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 30%,transparent),transparent 45%);opacity:0;transition:opacity .2s ease;pointer-events:none}
+.cn-row:hover,.cn-row:focus-visible{transform:translateX(4px);border-color:rgba(225,6,0,.6)}
+.cn-row:hover::after,.cn-row:focus-visible::after{opacity:1}
+.cn-row:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.cn-row:active{transform:translateX(2px) scale(.99)}
+.cn-pos{flex:none;align-self:stretch;width:44px;display:flex;align-items:center;justify-content:center;font:italic 800 18px/1 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#FFFFFF;background:#0B0B0B;border-right:4px solid var(--c)}
+li:first-child .cn-pos{color:var(--red-text)}
+.cn-ic{position:relative;flex:none;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:color-mix(in srgb,var(--c) 70%,#000000)}
+.cn-ic .ms{font-size:20px}
+.cn-t{position:relative;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cn-t b{font-size:15px;font-weight:700;letter-spacing:-.005em}
+.cn-t span{font-size:12px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-go{position:relative;color:#6B6B6B;transition:color .2s ease,transform .2s ease}
+.cn-row:hover .cn-go{color:var(--red-text);transform:translate(2px,-2px)}
+/* finish line */
+.cn-cta{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:28px;background:linear-gradient(100deg,#B00500,var(--red) 55%,#FF3B1F);color:#FFFFFF;font:italic 800 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 18px 36px -16px rgba(225,6,0,.9);color:#FFFFFF !important;transition:transform .2s ease,box-shadow .2s ease}
+.cn-cta:hover{transform:translateY(-2px);box-shadow:0 22px 40px -14px rgba(225,6,0,1)}
+.cn-cta:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.cn-foot{margin:0;text-align:center;font-size:12px;color:#7A7A7A}
+.cn-foot span{display:inline-block;width:40px;height:8px;margin:0 8px;vertical-align:middle;background:repeating-conic-gradient(#6B6B6B 0 25%,transparent 0 50%) 0 0/8px 8px;opacity:.6}
+/* tablet and up: a little more room */
+@media (min-width:700px){
+  .cn-wrap{padding:96px 32px 56px}
+  main{max-width:520px;gap:32px}
+  .cn-photo img{width:104px;height:104px}
+  .cn-driver{padding:24px 28px 24px 30px}
 }
-@media (min-width: 900px){
-  #highlights-grid{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+@media (max-width:360px){
+  .cn-driver{gap:14px;padding:16px 16px 16px 20px}
+  .cn-photo img{width:72px;height:72px}
+  .cn-pos{width:36px;font-size:15px}
 }
-@media (min-width: 600px) and (max-width: 899px){
-  #highlights-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
-}
-@media (max-width: 1199px){
-  #work>a.m3-card{flex-direction:column !important}
-  #work>a.m3-card[style*="wrap-reverse"]{flex-direction:column-reverse !important}
-  #work>a.m3-card>img{flex:none !important;width:100% !important}
-  #work>a.m3-card>div{flex:none !important}
-}
-@media (max-width: 900px){
-  header .glass-bar>a:first-child>span>span:last-child{display:none}
-  header nav a{padding:0 12px !important}
-}
-@media (min-width: 640px) and (max-width: 1023px){
-  #work>div[style*="grid-template-columns"]>a:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row !important}
-  #work>div[style*="grid-template-columns"]>a:last-child:nth-child(odd)>img{width:50% !important;aspect-ratio:auto !important;min-height:100%}
-}
-/* Phone */
-@media (max-width: 760px){
-  header{padding:12px 12px 0 !important}
-  /* Header: photo, icon-only links, résumé, all on one row */
-  header .glass-bar[style*="justify-content: space-between"]{flex-wrap:nowrap !important;padding:8px !important;gap:4px !important}
-  header .glass-bar>a:first-child>span{display:none !important}
-  header .glass-bar>a:first-child img{width:40px !important;height:40px !important}
-  header nav{flex:1 1 auto;min-width:0;flex-wrap:nowrap !important;justify-content:flex-end;gap:4px !important}
-  header nav a{white-space:nowrap}
-  .purse-btn{width:52px !important;height:52px !important}
-  .purse-btn svg{width:32px;height:32px}
-  header>div{gap:8px !important}
-  .wallet-close{top:14px;left:14px}
-  main{padding:0 20px !important}
-  h1{font-size:clamp(32px,9vw,40px) !important;line-height:1.1 !important}
-  h2{font-size:clamp(24px,7.4vw,32px) !important}
-  p{overflow-wrap:break-word}
-  #work a.m3-card>div{padding:24px !important}
-  #work a.m3-card h3{font-size:var(--fs-title) !important}
-  #highlights-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px !important}
-  #highlights-grid>div{padding:20px !important;border-radius:20px !important}
-  #highlights-grid span[style*="font-size: var(--fs-display)"]{font-size:var(--fs-headline-lg) !important}
-  #highlights-grid span[style*="font-size: var(--fs-headline-lg)"]{font-size:var(--fs-headline) !important}
-  #highlights-grid h3{font-size:var(--fs-label) !important;width:auto !important}
-  div:has(>.glow[style*="padding: 20px 20px"]){grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
-  .glow[style*="padding: 20px 20px"]{padding:16px !important}
-  footer{flex-direction:column;align-items:flex-start !important}
-}
-@media (max-width: 440px){
-  .wallet-close-tx{display:none}
-  .wallet-close{width:44px;padding:0;justify-content:center}
-}
-@media (max-width: 360px){
-  #highlights-grid h3{font-size:var(--fs-label) !important}
-}
+@media (prefers-reduced-motion:reduce){.cn-head span b{animation:none}.cn-bg i{display:none}}
 </style>
 <link rel="stylesheet" href="assets/css/theme-f1.css">
 </head>
 <body>
-<button type="button" class="theme-btn is-floating" aria-pressed="false" aria-label="Switch to dark F1 theme"><svg class="ms ic-moon" aria-hidden="true"><use href="assets/icons/lucide.svg#moon"></use></svg><svg class="ms ic-sun" aria-hidden="true"><use href="assets/icons/lucide.svg#sun"></use></svg></button>
 <a class="skip-link" href="#main">Skip to content</a>
-<div style="min-height: 100vh; box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1B1B21; background: radial-gradient(120% 60% at 50% 0%, #EEE6FF 0%, #FFFFFF 62%); padding: 56px 20px 40px; display: flex; justify-content: center">
-<main id="main" style="width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 28px">
-<a href="/" aria-label="Abhimanyu Tiwari, portfolio home" style="display: block; border-radius: 50%"><img src="assets/v2/abhi-photo.png" alt="Abhimanyu Tiwari" style="width: 104px; height: 104px; border-radius: 50%; object-fit: cover; object-position: center 20%; display: block; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 7px #CDBEFF, 0 18px 40px -16px rgba(108,60,245,.6)"></a>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
-<h1 style="margin: 0; font-size: var(--fs-headline); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Abhimanyu Tiwari</h1>
-<p style="margin: 0; font-size: var(--fs-label); color: #5D5E68">Product designer · Bangalore</p>
+<div class="cn-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="cn-flag" aria-hidden="true"></div>
+<div class="cn-wrap">
+<main id="main">
+<section class="cn-driver" aria-label="About">
+<a class="cn-photo" href="/" aria-label="Abhimanyu Tiwari, portfolio home"><img src="assets/v2/abhi-photo.png" alt="Abhimanyu Tiwari" width="104" height="104"></a>
+<div class="cn-id">
+<span class="cn-tag">CONNECT</span>
+<h1>Abhimanyu <span>Tiwari</span></h1>
+<p>Product designer · Bangalore</p>
 </div>
-<div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0 0 4px; font-size: var(--fs-label-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6C3CF5; text-align: center">Connect with me</h2>
-<a href="https://www.linkedin.com/in/abhimanyu-tiwari-a745b4139/" class="cn-row" style="--c: #0A66C2"><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm6.5 0h3.8v1.5h.06c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.77 2.5 4.77 5.75v5.7h-4v-5.05c0-1.2-.02-2.75-1.75-2.75-1.75 0-2.02 1.3-2.02 2.66v5.14h-4v-11z"/></svg></span><span class="cn-t"><b>LinkedIn</b><span>abhimanyu-tiwari</span></span><svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a>
-<a href="https://www.instagram.com/abhimanyu.ux/" class="cn-row" style="--c: #D62976"><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></span><span class="cn-t"><b>Instagram</b><span>@abhimanyu.ux</span></span><svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a>
-<a href="https://medium.com/@bangaloredesigner2020" class="cn-row" style="--c: #1B1B21"><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><ellipse cx="7.2" cy="12" rx="5.2" ry="5.4" fill="currentColor"/><ellipse cx="16.4" cy="12" rx="2.6" ry="5.1" fill="currentColor"/><ellipse cx="21.1" cy="12" rx="0.95" ry="4.6" fill="currentColor"/></svg></span><span class="cn-t"><b>Medium</b><span>@bangaloredesigner2020</span></span><svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a>
-<a href="https://designsystem-rho.vercel.app/" class="cn-row" style="--c: #6C3CF5"><span class="cn-ic"><svg class="ms" aria-hidden="true" style="font-size: var(--fs-title)"><use href="assets/icons/lucide.svg#palette"></use></svg></span><span class="cn-t"><b>My design system</b><span>designsystem-rho.vercel.app</span></span><svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a>
-<a href="mailto:bangaloredesigner2020@gmail.com" class="cn-row" style="--c: #2E7D4F"><span class="cn-ic"><svg class="ms" aria-hidden="true" style="font-size: var(--fs-title)"><use href="assets/icons/lucide.svg#mail"></use></svg></span><span class="cn-t"><b>Email</b><span>bangaloredesigner2020@gmail.com</span></span><svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a>
-</div>
+</section>
+<section class="cn-tower" aria-labelledby="cn-title">
+<div class="cn-head"><h2 id="cn-title">Connect with me</h2><span><b></b>LIVE</span></div>
+<ol class="cn-list">
+<li><a href="https://www.linkedin.com/in/abhimanyu-tiwari-a745b4139/" class="cn-row" style="--c: #0A66C2" target="_blank" rel="noopener"><span class="cn-pos">01</span><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm6.5 0h3.8v1.5h.06c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.77 2.5 4.77 5.75v5.7h-4v-5.05c0-1.2-.02-2.75-1.75-2.75-1.75 0-2.02 1.3-2.02 2.66v5.14h-4v-11z"/></svg></span><span class="cn-t"><b>LinkedIn</b><span>abhimanyu-tiwari</span></span><svg class="ms cn-go" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a></li>
+<li><a href="https://www.instagram.com/abhimanyu.ux/" class="cn-row" style="--c: #D62976" target="_blank" rel="noopener"><span class="cn-pos">02</span><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></span><span class="cn-t"><b>Instagram</b><span>@abhimanyu.ux</span></span><svg class="ms cn-go" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a></li>
+<li><a href="https://medium.com/@bangaloredesigner2020" class="cn-row" style="--c: #8C8C8C" target="_blank" rel="noopener"><span class="cn-pos">03</span><span class="cn-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><ellipse cx="7.2" cy="12" rx="5.2" ry="5.4" fill="currentColor"/><ellipse cx="16.4" cy="12" rx="2.6" ry="5.1" fill="currentColor"/><ellipse cx="21.1" cy="12" rx="0.95" ry="4.6" fill="currentColor"/></svg></span><span class="cn-t"><b>Medium</b><span>@bangaloredesigner2020</span></span><svg class="ms cn-go" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a></li>
+<li><a href="https://designsystem-rho.vercel.app/" class="cn-row" style="--c: #6C3CF5" target="_blank" rel="noopener"><span class="cn-pos">04</span><span class="cn-ic"><svg class="ms" aria-hidden="true" style="font-size: var(--fs-title)"><use href="assets/icons/lucide.svg#palette"></use></svg></span><span class="cn-t"><b>My design system</b><span>designsystem-rho.vercel.app</span></span><svg class="ms cn-go" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a></li>
+<li><a href="mailto:bangaloredesigner2020@gmail.com" class="cn-row" style="--c: #2E7D4F"><span class="cn-pos">05</span><span class="cn-ic"><svg class="ms" aria-hidden="true" style="font-size: var(--fs-title)"><use href="assets/icons/lucide.svg#mail"></use></svg></span><span class="cn-t"><b>Email</b><span>bangaloredesigner2020@gmail.com</span></span><svg class="ms cn-go" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-up-right"></use></svg></a></li>
+</ol>
+</section>
+<a class="cn-cta" href="/">See my portfolio<svg class="ms" aria-hidden="true"><use href="assets/icons/lucide.svg#arrow-right"></use></svg></a>
+<p class="cn-foot"><span></span>Designed and built in Bangalore<span></span></p>
 </main>
 </div>
-<script src="wallet.js" defer></script>
-<script src="assets/js/theme.js" defer></script>
-<script src="assets/js/f1-intro.js" defer></script>
+<script src="assets/js/f1-reveal.js" defer></script>
 </body>
 </html>
