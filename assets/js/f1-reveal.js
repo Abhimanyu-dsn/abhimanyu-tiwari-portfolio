@@ -8,7 +8,7 @@
   var root = document.documentElement;
   if (!root.classList.contains('rv-pending')) return;
 
-  var UNITS = 'header .glass-bar,.theme-btn.is-floating,main h1,main h2,main h3,main p,main li,main img,main figure,' +
+  var UNITS = 'header .glass-bar,main h1,main h2,main h3,main p,main li,main img,main figure,' +
     'main .glow,main .m3-card,main .m3-btn,main button,main blockquote,main .pb-grid,main .badge-scene,' +
     'main #highlights-grid>div,main .hero-xp,main .cn-driver,main .cn-head,main .cn-cta,main .cn-foot,footer>*';
   var STEP = 70;        // ms between blocks revealed in the same batch
