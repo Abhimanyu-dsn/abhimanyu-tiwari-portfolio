@@ -135,6 +135,8 @@ class ProjectModal {
       onFullscreen: () => this.toggleFullscreen(),
       onSkip: () => this.skip(),
     });
+    // the popup is always full screen, so the windowed/fullscreen toggle isn't needed
+    this.controls.full.remove();
     if (this.detail.face) {
       this.fly = cardImage(this.detail.face);
       this.fly.className = 'sw-fly';

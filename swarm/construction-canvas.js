@@ -152,6 +152,8 @@ export class ConstructionCanvas {
     this.page.classList.toggle('is-tall', mode === 'tall');
     const gutter = mode === 'wide' ? 64 : 20;
     this.zoom = Math.min(mode === 'wide' ? 1 : 1.2, (w - gutter) / W[mode]);
+    // wide screens: the page stretches to the full canvas width instead of stopping at 1120
+    this.page.style.width = mode === 'wide' ? Math.max(W.wide, Math.floor(w - gutter)) + 'px' : '';
     this.page.style.zoom = String(this.zoom);
     this.onFit && this.onFit(this.zoom);
     return changed;
