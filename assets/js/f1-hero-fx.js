@@ -36,7 +36,11 @@
     'html.f1-fx main,html.f1-fx body footer{position:relative;z-index:1}' +
     '.f1h-shade{width:100%;height:100%;background:' +
     'linear-gradient(90deg,rgba(8,8,8,.94) 0%,rgba(8,8,8,.72) 34%,rgba(8,8,8,.15) 62%,rgba(8,8,8,0) 80%),' +
-    'linear-gradient(180deg,rgba(8,8,8,.35) 0%,rgba(8,8,8,0) 22%,rgba(8,8,8,0) 70%,#080808 100%)}';
+    'linear-gradient(180deg,rgba(8,8,8,.35) 0%,rgba(8,8,8,0) 22%,rgba(8,8,8,0) 70%,#080808 100%)}' +
+    // follow the site sky (f1-weather.js) where color-mix is supported
+    '@supports (color:color-mix(in srgb,red 50%,transparent)){.f1h-shade{background:' +
+    'linear-gradient(90deg,color-mix(in srgb,var(--sky-c) 94%,transparent) 0%,color-mix(in srgb,var(--sky-c) 72%,transparent) 34%,color-mix(in srgb,var(--sky-c) 15%,transparent) 62%,transparent 80%),' +
+    'linear-gradient(180deg,color-mix(in srgb,var(--sky-a) 35%,transparent) 0%,transparent 22%)}}';
 
   var on = false, box, imgEl, carEl, cv, ctx, hero, raf = 0, last = 0, visible = true, ro = null, io = null;
   var W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0;

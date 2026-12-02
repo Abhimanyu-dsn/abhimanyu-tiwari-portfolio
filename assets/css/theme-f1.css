@@ -319,3 +319,138 @@ html { scroll-padding-top: 96px; }
 /* Light theme: one solid violet accent, quiet hairlines, neutral shadows */
 :root:not([data-theme="dark"]) .glow { box-shadow: 0 1px 2px rgba(27, 27, 33, .05), 0 10px 28px -14px rgba(27, 27, 33, .14) !important; }
 :root:not([data-theme="dark"]) .glow::before { background: rgba(27, 27, 33, .09) !important; }
+
+/* =====================================================================
+   Sky theme: the whole site follows the time of day and the weather.
+   assets/js/f1-weather.js sets html[data-sky=dawn|day|dusk|night] and
+   html[data-wx=clear|cloud|rain|storm|fog|snow]. Colours are registered
+   custom properties so a change fades instead of snapping.
+   Components are frosted glass tinted by the same sky.
+   ===================================================================== */
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #05070F; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #0A0F1E; }
+@property --sky-c { syntax: '<color>'; inherits: true; initial-value: #080808; }
+@property --sky-glow { syntax: '<color>'; inherits: true; initial-value: rgba(225, 6, 0, .08); }
+@property --glass { syntax: '<color>'; inherits: true; initial-value: rgba(14, 16, 26, .55); }
+@property --glass-hi { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, .07); }
+@property --wx-veil { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
+
+:root[data-theme="dark"] {
+  /* night (default) */
+  --sky-a: #04060E; --sky-b: #0A1024; --sky-c: #07080C;
+  --sky-glow: rgba(90, 120, 255, .10);
+  --glass: rgba(14, 18, 32, .52); --glass-hi: rgba(160, 180, 255, .08);
+  --glass-line: rgba(255, 255, 255, .11);
+  --wx-veil: rgba(0, 0, 0, 0);
+  transition: --sky-a 1.6s ease, --sky-b 1.6s ease, --sky-c 1.6s ease, --sky-glow 1.6s ease,
+              --glass 1.6s ease, --glass-hi 1.6s ease, --wx-veil 1.6s ease;
+}
+:root[data-theme="dark"][data-sky="dawn"] {
+  --sky-a: #2B1B47; --sky-b: #6A2E4A; --sky-c: #1A0D14;
+  --sky-glow: rgba(255, 150, 110, .22);
+  --glass: rgba(46, 24, 44, .50); --glass-hi: rgba(255, 190, 170, .10);
+}
+:root[data-theme="dark"][data-sky="day"] {
+  --sky-a: #1F5C9E; --sky-b: #143A66; --sky-c: #0A1626;
+  --sky-glow: rgba(150, 205, 255, .22);
+  --glass: rgba(18, 44, 78, .48); --glass-hi: rgba(190, 225, 255, .12);
+  --glass-line: rgba(255, 255, 255, .16);
+}
+:root[data-theme="dark"][data-sky="dusk"] {
+  --sky-a: #3A1B4A; --sky-b: #8A3A22; --sky-c: #1A0B08;
+  --sky-glow: rgba(255, 120, 50, .24);
+  --glass: rgba(52, 22, 22, .50); --glass-hi: rgba(255, 170, 120, .10);
+}
+/* weather lays a veil over the sky */
+:root[data-theme="dark"][data-wx="cloud"] { --wx-veil: rgba(70, 78, 92, .38); }
+:root[data-theme="dark"][data-wx="rain"]  { --wx-veil: rgba(48, 56, 70, .55); }
+:root[data-theme="dark"][data-wx="storm"] { --wx-veil: rgba(18, 20, 30, .70); }
+:root[data-theme="dark"][data-wx="fog"]   { --wx-veil: rgba(120, 128, 138, .45); }
+:root[data-theme="dark"][data-wx="snow"]  { --wx-veil: rgba(150, 160, 178, .40); }
+
+/* the sky itself, fixed behind every page */
+[data-theme="dark"] body { background-color: var(--sky-c); }
+[data-theme="dark"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(var(--wx-veil), var(--wx-veil)),
+    radial-gradient(90% 60% at 70% 0%, var(--sky-glow), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .014) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 45%, var(--sky-c) 100%);
+}
+
+/* home hero fades into the sky instead of into black */
+[data-theme="dark"] .f1h {
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+
+/* ---- Glass ---- */
+[data-theme="dark"] .glass-bar,
+[data-theme="dark"] #highlights-grid>div,
+[data-theme="dark"] section[aria-labelledby="testi-title"] figure,
+[data-theme="dark"] .glow,
+[data-theme="dark"] .fact, [data-theme="dark"] .fact-violet, [data-theme="dark"] .fact-pink,
+[data-theme="dark"] .intro-box,
+[data-theme="dark"] .fx-shot, [data-theme="dark"] .fx-notif, [data-theme="dark"] .fx-hmw,
+[data-theme="dark"] .fx-node, [data-theme="dark"] .fx-scroll div,
+[data-theme="dark"] .fx-loop li span, [data-theme="dark"] .fx-ring span, [data-theme="dark"] .fx-vs>div:last-child,
+[data-theme="dark"] .cn-row,
+[data-theme="dark"] .sw-sec-bg, [data-theme="dark"] .sw-facts > div, [data-theme="dark"] .sw-btn,
+[data-theme="dark"] .wx-panel,
+[data-theme="dark"] .wx-chip,
+[data-theme="dark"] [style*="background-color: #FFFFFF" i],
+[data-theme="dark"] [style*="background: #FFFFFF" i] {
+  background: linear-gradient(160deg, var(--glass-hi) 0%, transparent 45%), var(--glass) !important;
+  border-color: var(--glass-line) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+[data-theme="dark"] #highlights-grid>div,
+[data-theme="dark"] section[aria-labelledby="testi-title"] figure,
+[data-theme="dark"] .glow,
+[data-theme="dark"] .intro-box,
+[data-theme="dark"] .sw-sec-bg,
+[data-theme="dark"] .fx-shot, [data-theme="dark"] .fx-notif {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px var(--glass-line), 0 24px 48px -28px rgba(0, 0, 0, .75) !important;
+}
+[data-theme="dark"] .glass-bar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 12px 32px -14px rgba(0, 0, 0, .6); }
+[data-theme="dark"] .fact, [data-theme="dark"] .fact-violet, [data-theme="dark"] .fact-pink,
+[data-theme="dark"] .cn-row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px var(--glass-line) !important; }
+[data-theme="dark"] .cn-row:hover { background: linear-gradient(160deg, var(--glass-hi) 0%, transparent 45%), var(--glass) !important; box-shadow: inset 0 0 0 1px rgba(225, 6, 0, .6) !important; }
+[data-theme="dark"] .m3-btn:not(.m3-filled)[style*="border: 1px solid"],
+[data-theme="dark"] .hero2-kicker {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+}
+/* dark scrims behind dialogs pick up the sky too */
+[data-theme="dark"] .intro-dialog::backdrop,
+[data-theme="dark"] .wallet-dialog::backdrop,
+[data-theme="dark"] .sw-backdrop { background: rgba(4, 6, 12, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+[data-theme="dark"] footer { border-color: var(--glass-line) !important; }
+
+/* phones: lighter blur keeps scrolling smooth over the rain */
+@media (max-width: 640px) {
+  [data-theme="dark"] #highlights-grid>div,
+  [data-theme="dark"] section[aria-labelledby="testi-title"] figure,
+  [data-theme="dark"] .glow, [data-theme="dark"] .fact,
+  [data-theme="dark"] .cn-row, [data-theme="dark"] .fx-shot, [data-theme="dark"] .fx-notif {
+    -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="dark"] .glass-bar, [data-theme="dark"] #highlights-grid>div,
+  [data-theme="dark"] section[aria-labelledby="testi-title"] figure, [data-theme="dark"] .glow,
+  [data-theme="dark"] .cn-row, [data-theme="dark"] .intro-box, [data-theme="dark"] .wx-panel {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--sky-c) !important;
+  }
+}
+/* page wrappers painted with the surface colour must let the sky through */
+[data-theme="dark"] body > div[style*="background: var(--md-surface)"],
+[data-theme="dark"] body > div[style*="background-color: var(--md-surface)"] { background: transparent !important; }
+/* inline surface-tinted blocks become glass too */
+[data-theme="dark"] main [style*="background: var(--md-surface-"],
+[data-theme="dark"] main [style*="background-color: var(--md-surface-"] {
+  background: linear-gradient(160deg, var(--glass-hi) 0%, transparent 45%), var(--glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+}

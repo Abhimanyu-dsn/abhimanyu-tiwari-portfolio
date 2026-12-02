@@ -17,17 +17,12 @@
 
   var PLACES = [
     { id: 'here', name: 'Your location' },
-    { id: 'blr', name: 'Bengaluru', lat: 12.97, lon: 77.59 },
-    { id: 'bom', name: 'Mumbai', lat: 19.08, lon: 72.88 },
     { id: 'del', name: 'New Delhi', lat: 28.61, lon: 77.21 },
-    { id: 'dxb', name: 'Dubai', lat: 25.2, lon: 55.27 },
-    { id: 'sin', name: 'Singapore', lat: 1.35, lon: 103.82 },
-    { id: 'tyo', name: 'Tokyo', lat: 35.68, lon: 139.69 },
-    { id: 'syd', name: 'Sydney', lat: -33.87, lon: 151.21 },
-    { id: 'lon', name: 'London', lat: 51.51, lon: -0.13 },
-    { id: 'rkv', name: 'Reykjavík', lat: 64.15, lon: -21.94 },
-    { id: 'nyc', name: 'New York', lat: 40.71, lon: -74.01 },
-    { id: 'sfo', name: 'San Francisco', lat: 37.77, lon: -122.42 }
+    { id: 'bom', name: 'Mumbai', lat: 19.08, lon: 72.88 },
+    { id: 'blr', name: 'Bengaluru', lat: 12.97, lon: 77.59 },
+    { id: 'maa', name: 'Chennai', lat: 13.08, lon: 80.27 },
+    { id: 'ccu', name: 'Kolkata', lat: 22.57, lon: 88.36 },
+    { id: 'hyd', name: 'Hyderabad', lat: 17.39, lon: 78.49 }
   ];
   var TIMES = [['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
   var SKIES = [['clear', 'Clear', 0], ['cloud', 'Cloudy', 3], ['rain', 'Rain', 63], ['storm', 'Storm', 95], ['fog', 'Fog', 45], ['snow', 'Snow', 73]];
@@ -154,6 +149,7 @@
       state.live = false; state.phase = phaseByClock(new Date());
     }
     document.documentElement.dataset.sky = state.phase;
+    document.documentElement.dataset.wx = state.live ? state.kind : 'clear';
     window.F1Weather.ready = state.live;
     render();
     try { document.dispatchEvent(new CustomEvent('f1weather', { detail: state })); } catch (e) {}
@@ -369,9 +365,70 @@
     }).catch(function () { allLoaded = -1; if (!panel.hidden) renderPanel(); allLoaded = 0; });
   }
 
+  // ---------- rain, snow and lightning on pages without the home hero ----------
+  // (the home page draws its own in f1-hero-fx.js)
+  function pageSky() {
+    if (document.querySelector('script[src*="f1-hero-fx"]')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'), g = cv.getContext('2d');
+    if (!g) return;
+    cv.className = 'f1r'; cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+    document.body.appendChild(cv);
+    var W = 0, H = 0, dpr = 1, drops = [], raf = 0, last = 0, flash = 0, nextBolt = 4;
+    var wx = { rain: 0, snow: false, storm: false };
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+    }
+    function drop(any) {
+      var z = Math.pow(Math.random(), 1.6) * 0.8 + 0.2;
+      return { x: Math.random() * W * 1.2, y: any ? Math.random() * H : -20 - Math.random() * 40, z: z, v: 700 + 900 * z, l: 8 + 26 * z };
+    }
+    function count() { return wx.rain > 0 ? Math.round(Math.min(W < 700 ? 160 : 360, W * H / 5200) * Math.min(1.2, wx.rain)) : 0; }
+    function fill() { var n = count(); while (drops.length < n) drops.push(drop(true)); drops.length = n; }
+    function frame(now) {
+      raf = 0;
+      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      var spd = wx.snow ? 0.12 : 1, lk = wx.snow ? 0.1 : 1, wind = 0.16;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = 'round';
+      if (wx.storm) {
+        nextBolt -= dt;
+        if (nextBolt <= 0) { flash = 1; nextBolt = 3 + Math.random() * 5; }
+      }
+      if (flash > 0.01) { g.fillStyle = 'rgba(200,215,255,' + (flash * 0.16) + ')'; g.fillRect(0, 0, W, H); flash *= Math.pow(0.02, dt); } else flash = 0;
+      for (var b = 0; b < 3; b++) {
+        g.beginPath();
+        for (var i = 0; i < drops.length; i++) {
+          var d = drops[i], zz = (d.z - 0.2) / 0.8;
+          if (zz < b / 3 || zz >= (b + 1) / 3) continue;
+          d.y += d.v * dt * spd; d.x -= d.v * wind * dt * spd;
+          if (d.y - d.l > H || d.x < -40) { drops[i] = drop(false); continue; }
+          g.moveTo(d.x, d.y); g.lineTo(d.x + d.l * wind * lk, d.y - d.l * lk);
+        }
+        g.strokeStyle = 'rgba(200,208,222,' + ((0.08 + 0.12 * b) * (wx.snow ? 2.2 : 1) + flash * 0.2) + ')';
+        g.lineWidth = (0.6 + 0.5 * b) * (wx.snow ? 2.6 : 1);
+        g.stroke();
+      }
+      if (drops.length || flash) go();
+    }
+    function go() { if (!raf && !document.hidden && (drops.length || wx.storm)) raf = requestAnimationFrame(frame); }
+    function update(st) {
+      wx.rain = st.live ? st.rain || 0 : 0; wx.snow = !!(st.live && st.snow); wx.storm = !!(st.live && st.storm);
+      fill(); if (!drops.length && !wx.storm) g.clearRect(0, 0, W, H);
+      last = 0; go();
+    }
+    size();
+    addEventListener('resize', function () { size(); fill(); });
+    document.addEventListener('visibilitychange', function () { last = 0; go(); });
+    document.addEventListener('f1weather', function (e) { update(e.detail); });
+    update(state);
+  }
+
   function start() {
     store = readCache();
     mount();
+    pageSky();
     publish();
     loadPlace(pick);
   }
