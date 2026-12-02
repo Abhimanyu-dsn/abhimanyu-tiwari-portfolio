@@ -2,8 +2,7 @@
    Brings the night-race photo behind the hero to life: the car shakes with engine vibration,
    its rain light blinks and throws red onto the wet track, the rear tyres smoke and kick up spray, ground
    mist rushes past, storm clouds drift and flash with lightning, the floodlights flicker and
-   rain falls and splashes on the track. The sky, rain, lightning and mist follow the visitor's
-   real time of day and weather when assets/js/f1-weather.js has it. Clouds and lightning sit on their own canvas above the
+   rain falls and splashes on the track. Clouds and lightning sit on their own canvas above the
    left-hand shade so they span the full width; a fixed canvas behind the content rains over the
    whole page. The hero part pauses when the hero is off screen.
    Off in light theme and with reduced motion (the still photo stays). */
@@ -36,19 +35,12 @@
     'html.f1-fx main,html.f1-fx body footer{position:relative;z-index:1}' +
     '.f1h-shade{width:100%;height:100%;background:' +
     'linear-gradient(90deg,rgba(8,8,8,.94) 0%,rgba(8,8,8,.72) 34%,rgba(8,8,8,.15) 62%,rgba(8,8,8,0) 80%),' +
-    'linear-gradient(180deg,rgba(8,8,8,.35) 0%,rgba(8,8,8,0) 22%,rgba(8,8,8,0) 70%,#080808 100%)}' +
-    // follow the site sky (f1-weather.js) where color-mix is supported
-    '@supports (color:color-mix(in srgb,red 50%,transparent)){.f1h-shade{background:' +
-    'linear-gradient(90deg,color-mix(in srgb,var(--sky-c) 94%,transparent) 0%,color-mix(in srgb,var(--sky-c) 72%,transparent) 34%,color-mix(in srgb,var(--sky-c) 15%,transparent) 62%,transparent 80%),' +
-    'linear-gradient(180deg,color-mix(in srgb,var(--sky-a) 35%,transparent) 0%,transparent 22%)}}';
+    'linear-gradient(180deg,rgba(8,8,8,.35) 0%,rgba(8,8,8,0) 22%,rgba(8,8,8,0) 70%,#080808 100%)}';
 
   var on = false, box, imgEl, carEl, cv, ctx, hero, raf = 0, last = 0, visible = true, ro = null, io = null;
   var W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0;
   var cloudTex, mistTex, soft, softRed, smokeTex, drops = [], splashes = [], spray = [], streaks = [], smoke = [];
   var flash = 0, nextFlash = 0, flashSeq = [], tm = 0, flashX = 0.8;
-  // what the sky is doing where the visitor is (assets/js/f1-weather.js); default: rainy night
-  var WX = { rain: 1, clouds: 1, storm: true, mist: 1, snow: false, phase: 'night', live: false };
-  var SKY_LIGHT = { day: 0.35, dawn: 0.7, dusk: 0.7, night: 1 };
   var sky, sctx, rc, rctx, rW = 0, rH = 0, rdpr = 1, rdrops = [], heroIn = true;
 
   var P = function (x, y) { return [ox + x * s, oy + y * s]; };
@@ -146,7 +138,7 @@
     carEl.style.cssText = 'left:' + c0[0].toFixed(1) + 'px;top:' + c0[1].toFixed(1) + 'px;width:' + cw.toFixed(1) + 'px;height:' + ch.toFixed(1) +
       'px;background-size:' + bs + ';background-position:' + (-CAR_BOX[0] * s).toFixed(1) + 'px ' + (-CAR_BOX[1] * s).toFixed(1) + 'px';
 
-    var n = Math.round(Math.min(420, W * H / 3200) * Math.min(1.2, WX.rain));
+    var n = Math.round(Math.min(420, W * H / 3200));
     drops = [];
     for (var i = 0; i < n; i++) drops.push(newDrop(true));
     streaks = [];
@@ -158,7 +150,7 @@
     rW = innerWidth; rH = innerHeight;
     rdpr = Math.min(devicePixelRatio || 1, 1.25);
     rc.width = Math.round(rW * rdpr); rc.height = Math.round(rH * rdpr);
-    var n = Math.round(Math.min(rW < 760 ? 140 : 320, rW * rH / 4200) * Math.min(1.2, WX.rain));
+    var n = Math.round(Math.min(rW < 760 ? 140 : 320, rW * rH / 4200));
     rdrops = [];
     for (var i = 0; i < n; i++) rdrops.push(newRDrop(true));
   }
@@ -168,7 +160,7 @@
   }
   // page rain, drawn every frame wherever you are on the page
   function pageRain(dt) {
-    var g = rctx, wind = 0.16, spd = WX.snow ? 0.12 : 1, lk = WX.snow ? 0.1 : 1; // snow: slow, short flakes
+    var g = rctx, wind = 0.16;
     g.setTransform(rdpr, 0, 0, rdpr, 0, 0);
     g.clearRect(0, 0, rW, rH);
     g.lineCap = 'round';
@@ -178,12 +170,12 @@
       for (var i = 0; i < rdrops.length; i++) {
         var d = rdrops[i], zz = (d.z - 0.2) / 0.8;
         if (zz < zl || zz >= zh) continue;
-        d.y += d.v * dt * spd; d.x -= d.v * wind * dt * spd;
+        d.y += d.v * dt; d.x -= d.v * wind * dt;
         if (d.y - d.l > rH || d.x < -40) { rdrops[i] = newRDrop(false); continue; }
-        g.moveTo(d.x, d.y); g.lineTo(d.x + d.l * wind * lk, d.y - d.l * lk);
+        g.moveTo(d.x, d.y); g.lineTo(d.x + d.l * wind, d.y - d.l);
       }
-      g.strokeStyle = 'rgba(200,208,222,' + ((0.08 + 0.12 * b) * (WX.snow ? 2.2 : 1) + flash * 0.2) + ')';
-      g.lineWidth = (0.6 + 0.5 * b) * (WX.snow ? 2.6 : 1);
+      g.strokeStyle = 'rgba(200,208,222,' + (0.08 + 0.12 * b + flash * 0.2) + ')';
+      g.lineWidth = 0.6 + 0.5 * b;
       g.stroke();
     }
   }
@@ -214,10 +206,10 @@
 
     // lightning: a few quick in-cloud flickers every 6-14 s
     if (tm > nextFlash) {
-      nextFlash = tm + (WX.live ? rnd(3, 8) : rnd(6, 14));
+      nextFlash = tm + rnd(6, 14);
       var t = 0; flashSeq = [];
       flashX = rnd(0.08, 0.92);
-      if (WX.storm) for (var k = 0, nk = 2 + (Math.random() * 2 | 0); k < nk; k++) { flashSeq.push([tm + t, rnd(0.5, 1)]); t += rnd(0.07, 0.22); }
+      for (var k = 0, nk = 2 + (Math.random() * 2 | 0); k < nk; k++) { flashSeq.push([tm + t, rnd(0.5, 1)]); t += rnd(0.07, 0.22); }
     }
     while (flashSeq.length && flashSeq[0][0] <= tm) flash = Math.max(flash, flashSeq.shift()[1]);
     flash *= Math.pow(0.0009, dt);
@@ -227,29 +219,13 @@
     sk.setTransform(dpr, 0, 0, dpr, 0, 0);
     sk.clearRect(0, 0, W, H);
     var sky0 = Math.min(P(0, -40)[1], 0), sky1 = Math.max(P(0, 470)[1], H * 0.55);
-    // time of day: daylight lifts the sky, dawn and dusk glow warm on the horizon, night stays as the photo
-    if (WX.phase !== 'night') {
-      var tg = sk.createLinearGradient(0, sky0, 0, sky1 + (H - sky1) * 0.4);
-      if (WX.phase === 'day') {
-        var grey = WX.rain > 0 || WX.clouds > 0.9;
-        tg.addColorStop(0, grey ? 'rgba(160,170,185,.5)' : 'rgba(110,165,235,.52)');
-        tg.addColorStop(0.7, grey ? 'rgba(160,170,185,.26)' : 'rgba(150,190,235,.28)');
-        tg.addColorStop(1, 'rgba(150,170,200,0)');
-      } else {
-        tg.addColorStop(0, 'rgba(80,50,120,.32)');
-        tg.addColorStop(0.65, 'rgba(255,110,50,.42)');
-        tg.addColorStop(1, 'rgba(255,90,40,0)');
-      }
-      sk.globalCompositeOperation = 'source-over'; sk.globalAlpha = 1;
-      sk.fillStyle = tg; sk.fillRect(0, 0, W, H);
-    }
     // storm clouds drifting left
     sk.globalCompositeOperation = 'source-over';
     var cwid = W * 1.6, cx = -((tm * 9 * Math.max(s, 0.6)) % cwid);
-    sk.globalAlpha = Math.min(0.32, 0.14 * WX.clouds);
+    sk.globalAlpha = 0.14;
     sk.drawImage(cloudTex, cx, sky0, cwid, sky1 - sky0); sk.drawImage(cloudTex, cx + cwid, sky0, cwid, sky1 - sky0);
     var cx2 = -((tm * 4 * Math.max(s, 0.6)) % cwid);
-    sk.globalAlpha = Math.min(0.22, 0.09 * WX.clouds);
+    sk.globalAlpha = 0.09;
     sk.drawImage(cloudTex, cx2 + cwid * 0.3, sky0 + 20, cwid, (sky1 - sky0) * 0.8); sk.drawImage(cloudTex, cx2 - cwid * 0.7, sky0 + 20, cwid, (sky1 - sky0) * 0.8);
     if (flash > 0.01) {
       sk.globalCompositeOperation = 'lighter';
@@ -273,7 +249,7 @@
     for (var f = 0; f < FLOODS.length; f++) {
       var q = P(FLOODS[f][0], FLOODS[f][1]);
       if (q[0] < -50 || q[0] > W + 50) continue;
-      var fl = (0.75 + 0.15 * Math.sin(tm * 13 + f * 2.1) * Math.sin(tm * 7.3 + f)) * SKY_LIGHT[WX.phase] + flash * 0.3;
+      var fl = 0.75 + 0.15 * Math.sin(tm * 13 + f * 2.1) * Math.sin(tm * 7.3 + f) + flash * 0.3;
       var r = 26 * s;
       g.globalAlpha = 0.55 * fl; g.drawImage(soft, q[0] - r, q[1] - r, r * 2, r * 2);
       g.globalAlpha = 0.9 * fl; g.drawImage(soft, q[0] - r * 0.3, q[1] - r * 0.3, r * 0.6, r * 0.6);
@@ -300,8 +276,8 @@
     g.globalCompositeOperation = 'source-over';
     var m0 = P(0, 520)[1], m1 = P(0, 690)[1], mw = W * 1.3;
     var mx = -((tm * 140 * s) % mw), mx2 = -((tm * 60 * s) % mw);
-    g.globalAlpha = Math.min(0.4, 0.12 * WX.mist); g.drawImage(mistTex, mx, m0, mw, m1 - m0); g.drawImage(mistTex, mx + mw, m0, mw, m1 - m0);
-    g.globalAlpha = Math.min(0.3, 0.08 * WX.mist); g.drawImage(mistTex, mx2 + mw * 0.5, m0 - 20, mw, m1 - m0); g.drawImage(mistTex, mx2 - mw * 0.5, m0 - 20, mw, m1 - m0);
+    g.globalAlpha = 0.12; g.drawImage(mistTex, mx, m0, mw, m1 - m0); g.drawImage(mistTex, mx + mw, m0, mw, m1 - m0);
+    g.globalAlpha = 0.08; g.drawImage(mistTex, mx2 + mw * 0.5, m0 - 20, mw, m1 - m0); g.drawImage(mistTex, mx2 - mw * 0.5, m0 - 20, mw, m1 - m0);
 
     // rain light: F1 cars blink it in the wet, about 4 times a second
     var blink = ((tm * 4) % 1) < 0.5 ? 1 : 0.18;
@@ -340,7 +316,7 @@
     if (smoke.length > 260) smoke.splice(0, smoke.length - 260);
 
     // tyre spray: rolling clouds of water thrown up behind the rear wheels
-    var rate = (W < 760 ? 18 : 36) * (WX.rain > 0 && !WX.snow ? Math.min(1.2, WX.rain + 0.2) : 0); // water spray only on a wet track
+    var rate = W < 760 ? 18 : 36;
     for (var e = 0; e < TYRES.length; e++) {
       var acc = rate * dt + Math.random();
       var side = e === 0 ? -1 : 1, ep = P(TYRES[e][0], TYRES[e][1]);
@@ -361,22 +337,22 @@
 
     // rain
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.lineCap = 'round';
-    var wind = 0.16, road = P(0, HORIZON + 8)[1], spd = WX.snow ? 0.12 : 1, lk = WX.snow ? 0.1 : 1;
+    var wind = 0.16, road = P(0, HORIZON + 8)[1];
     for (var b = 0; b < 3; b++) {
       g.beginPath();
       var zl = b / 3, zh = (b + 1) / 3;
       for (var di = 0; di < drops.length; di++) {
         var dr = drops[di], zz = (dr.z - 0.2) / 0.8;
         if (zz < zl || zz >= zh) continue;
-        dr.y += dr.v * dt * spd; dr.x -= dr.v * wind * dt * spd;
-        if (dr.y > H || (!WX.snow && dr.z > 0.55 && dr.y > road && Math.random() < 0.04)) {
+        dr.y += dr.v * dt; dr.x -= dr.v * wind * dt;
+        if (dr.y > H || (dr.z > 0.55 && dr.y > road && Math.random() < 0.04)) {
           if (dr.y > road && dr.y < H) splashes.push({ x: dr.x, y: dr.y, t: 0, r: (1.5 + 3 * dr.z) * Math.max(1, s) });
           drops[di] = newDrop(false); continue;
         }
-        g.moveTo(dr.x, dr.y); g.lineTo(dr.x + dr.l * wind * lk, dr.y - dr.l * lk);
+        g.moveTo(dr.x, dr.y); g.lineTo(dr.x + dr.l * wind, dr.y - dr.l);
       }
-      g.strokeStyle = 'rgba(200,208,222,' + ((0.1 + 0.16 * b) * (WX.snow ? 2 : 1) + flash * 0.25) + ')';
-      g.lineWidth = (0.6 + 0.5 * b) * (WX.snow ? 2.6 : 1);
+      g.strokeStyle = 'rgba(200,208,222,' + (0.1 + 0.16 * b + flash * 0.25) + ')';
+      g.lineWidth = 0.6 + 0.5 * b;
       g.stroke();
     }
     // splashes on the track
@@ -427,15 +403,6 @@
   }
   function sync() { want() ? start() : stop(); }
 
-  function applyWx(d) {
-    if (!d) return;
-    var redo = d.rain !== WX.rain;
-    WX = { rain: d.rain, clouds: d.clouds, storm: d.storm, mist: d.mist, snow: d.snow, phase: d.phase || 'night', live: !!d.live };
-    if (!WX.live) { WX.rain = 1; WX.clouds = 1; WX.storm = true; WX.mist = 1; WX.snow = false; } // no data yet: rainy look, real time of day
-    if (redo && on) layout();
-  }
-  document.addEventListener('f1weather', function (e) { applyWx(e.detail); });
-  if (window.F1Weather) applyWx(window.F1Weather.state);
   document.addEventListener('themechange', function () { setTimeout(sync, 0); });
   if (reduce.addEventListener) reduce.addEventListener('change', sync);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
