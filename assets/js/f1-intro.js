@@ -1,5 +1,6 @@
-/* F1 loading screen: in the dark F1 theme the page opens on a carbon-black loader; a race car
-   drives in to the centre of the screen and away to the right, two red light trails pouring
+/* F1 loading screen: in the dark F1 theme the page opens on a carbon-black loader; a 3D race car
+   (f1-car3d.js; the flat SVG car if 3D isn't ready in time) drives in to the centre of the screen,
+   turns to show itself off and races away to the right, two red light trails pouring
    off its tyres, with a synthesised V6 engine pass-by. Then the portfolio fades in.
 
    - Plays on every load of the home page (both themes), on other pages only on the first
@@ -10,7 +11,7 @@
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DURATION = 2300; // ms for the whole pass
+  var DURATION = 2600; // ms for the whole pass
   var running = false;
 
   // ---- the car (generic open-wheel racer, side view, facing right) ----
@@ -59,6 +60,7 @@
     'box-shadow:0 0 18px 4px rgba(225,6,0,.55);filter:blur(1.2px);transform-origin:100% 50%;will-change:transform,opacity}' +
     '.f1x-trail.t-rear{top:63%;right:calc(100% - 20%)}' +
     '.f1x-trail.t-front{top:84%;right:calc(100% - 82%);height:5.5%}' +
+    '.f1x-3d{position:absolute;inset:0;display:block;pointer-events:none}' +
     '.f1x-wheel{animation:f1x-spin .12s linear infinite}' +
     '@keyframes f1x-spin{to{transform:rotate(360deg)}}' +
     '.f1x-flash{position:absolute;left:0;right:0;top:38%;height:24%;background:radial-gradient(50% 50% at 50% 50%,rgba(225,6,0,.3),transparent 70%);opacity:0}' +
@@ -154,14 +156,41 @@
   var REVEAL = 500; // ms for the loader to fade away
   function reveal() { root.classList.remove('f1-loading'); }
 
+  // The 3D car (three.js, assets/js/f1-car3d.js). If it can't be ready within WAIT3D ms
+  // (slow network, no WebGL), the flat SVG car does the pass instead.
+  var WAIT3D = 1400;
+  function load3d(wrap) {
+    return new Promise(function (resolve) {
+      var settled = false, finish = function (v) { if (!settled) { settled = true; resolve(v); } };
+      setTimeout(function () { finish(null); }, WAIT3D);
+      var prev = window.__THREE__; try { delete window.__THREE__; } catch (e) {} // the badge has its own copy
+      import('/assets/js/f1-car3d.js').then(function (mod) {
+        if (prev) window.__THREE__ = prev;
+        if (settled) return;
+        try { finish(mod.createCar3D(wrap)); } catch (e) { finish(null); }
+      }, function () { if (prev) window.__THREE__ = prev; finish(null); });
+    });
+  }
+
   function run() {
     if (running || reduce || !document.body) { reveal(); return; }
     running = true;
-    var wrap = build(), rig = wrap.querySelector('.f1x-rig'), trails = wrap.querySelectorAll('.f1x-trail'),
+    var wrap = build();
+    load3d(wrap).then(function (car3d) { pass(wrap, car3d); });
+  }
+
+  function pass(wrap, car3d) {
+    var rig = wrap.querySelector('.f1x-rig'), trails = wrap.querySelectorAll('.f1x-trail'),
       flash = wrap.querySelector('.f1x-flash'), bar = wrap.querySelector('.f1x-bar i');
     var W = innerWidth, w = rig.offsetWidth;
     var from = -w * 1.3, mid = (W - w) / 2, to = W + w * 0.4;
     engine(DURATION / 1000);
+    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, fill: 'forwards' });
+    if (car3d) {
+      rig.remove();
+      wrap.querySelector('.f1x-road').remove();
+      car3d.play(DURATION);
+    } else {
     // in hard, a beat at the centre of the screen, then away to the right
     var a = rig.animate([
       { transform: 'translate3d(' + from + 'px,-50%,0) skewX(0deg)', easing: 'cubic-bezier(.2,.7,.3,1)' },
@@ -177,7 +206,7 @@
         { transform: 'scaleX(.6)', opacity: 0 },
       ], { duration: DURATION, delay: i * 40, easing: 'linear', fill: 'forwards' });
     });
-    flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: DURATION, fill: 'forwards' });
+    }
     // Fake loading percentage: eased, with two short stalls so it reads like real loading
     var num = wrap.querySelector('.f1x-pct b'), small = wrap.querySelector('.f1x-meta small'), t0 = performance.now();
     var curve = [[0, 0], [0.18, 23], [0.3, 41], [0.38, 44], [0.55, 68], [0.66, 71], [0.84, 93], [1, 100]];
@@ -205,7 +234,7 @@
       clearInterval(tick); num.textContent = '100'; bar.style.transform = 'scaleX(1)';
       reveal(); // the portfolio appears underneath while the loader fades
       var f = wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REVEAL, easing: 'ease-out', fill: 'forwards' });
-      var rm = function () { wrap.remove(); running = false; };
+      var rm = function () { if (car3d) { car3d.dispose(); car3d = null; } wrap.remove(); running = false; };
       f.finished.then(rm, rm);
       setTimeout(function () { if (wrap.isConnected) rm(); }, REVEAL + 300);
     };
