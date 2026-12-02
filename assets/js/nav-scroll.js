@@ -3,7 +3,6 @@
    Arriving from another page with /#work or /#experiments glides there once the loader is gone. */
 (function () {
   'use strict';
-  var root = document.documentElement;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var IDS = ['work', 'experiments'];
   var anim = 0;
@@ -80,12 +79,7 @@
     addEventListener('load', function () { if (!gliding) scrollTo(0, 0); });
     var gliding = false;
     var go = function () { setTimeout(function () { gliding = true; history.replaceState(null, '', hash); glide(hashEl); }, 350); };
-    if (root.classList.contains('f1-loading')) {
-      var mo = new MutationObserver(function () {
-        if (!root.classList.contains('f1-loading')) { mo.disconnect(); go(); }
-      });
-      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-    } else go();
+    go();
   }
   onScroll();
 })();

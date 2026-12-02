@@ -2,7 +2,9 @@
    Brings the night-race photo behind the hero to life: the car shakes with engine vibration,
    its rain light blinks and throws red onto the wet track, the rear tyres kick up spray, ground
    mist rushes past, storm clouds drift and flash with lightning, the floodlights flicker and
-   rain falls and splashes on the track. One canvas, paused when the hero is off screen.
+   rain falls and splashes on the track. Clouds and lightning sit on their own canvas above the
+   left-hand shade so they span the full width; a fixed canvas behind the content rains over the
+   whole page. The hero part pauses when the hero is off screen.
    Off in light theme and with reduced motion (the still photo stays). */
 (function () {
   'use strict';
@@ -29,6 +31,8 @@
     'animation:f1h-rev .11s steps(1) infinite;will-change:transform}' +
     '@keyframes f1h-rev{0%{transform:translate(0,0)}25%{transform:translate(.4px,-.6px)}50%{transform:translate(-.3px,.3px)}75%{transform:translate(.2px,-.3px)}}' +
     '.f1h canvas{width:100%;height:100%}' +
+    '.f1r{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none}' +
+    'html.f1-fx main,html.f1-fx body footer{position:relative;z-index:1}' +
     '.f1h-shade{width:100%;height:100%;background:' +
     'linear-gradient(90deg,rgba(8,8,8,.94) 0%,rgba(8,8,8,.72) 34%,rgba(8,8,8,.15) 62%,rgba(8,8,8,0) 80%),' +
     'linear-gradient(180deg,rgba(8,8,8,.35) 0%,rgba(8,8,8,0) 22%,rgba(8,8,8,0) 70%,#080808 100%)}';
@@ -36,7 +40,8 @@
   var on = false, box, imgEl, carEl, cv, ctx, hero, raf = 0, last = 0, visible = true, ro = null, io = null;
   var W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0;
   var cloudTex, mistTex, soft, softRed, drops = [], splashes = [], spray = [], streaks = [];
-  var flash = 0, nextFlash = 0, flashSeq = [], tm = 0;
+  var flash = 0, nextFlash = 0, flashSeq = [], tm = 0, flashX = 0.8;
+  var sky, sctx, rc, rctx, rW = 0, rH = 0, rdpr = 1, rdrops = [], heroIn = true;
 
   var P = function (x, y) { return [ox + x * s, oy + y * s]; };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
@@ -87,9 +92,13 @@
       var st = document.createElement('style'); st.id = 'f1h-css'; st.textContent = CSS; document.head.appendChild(st);
     }
     box = document.createElement('div'); box.className = 'f1h'; box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<div class="f1h-img"></div><div class="f1h-car"></div><canvas></canvas><div class="f1h-shade"></div>';
+    box.innerHTML = '<div class="f1h-img"></div><div class="f1h-car"></div><canvas></canvas><div class="f1h-shade"></div><canvas class="f1h-sky"></canvas>';
     hero.insertBefore(box, hero.firstChild);
     imgEl = box.children[0]; carEl = box.children[1]; cv = box.children[2]; ctx = cv.getContext('2d');
+    sky = box.children[4]; sctx = sky.getContext('2d');
+    // rain over the whole page: a fixed layer behind the content, seen in every gap
+    rc = document.createElement('canvas'); rc.className = 'f1r'; rc.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(rc); rctx = rc.getContext('2d');
     if (!cloudTex) {
       cloudTex = noiseTex(320, 120, 120, 5, 0.42, 0.85, 0.8);
       mistTex = noiseTex(320, 48, 90, 4, 0.3, 0.8, 1.2);
@@ -104,7 +113,7 @@
     W = box.clientWidth; H = box.clientHeight;
     if (!W || !H) return;
     dpr = Math.min(devicePixelRatio || 1, W < 760 ? 1.25 : 1.5);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.width = sky.width = Math.round(W * dpr); cv.height = sky.height = Math.round(H * dpr);
     s = Math.max(W / IW, H / IH);
     var dw = IW * s, dh = IH * s;
     ox = (W - dw) * 0.7; oy = H - dh;
@@ -120,6 +129,41 @@
     for (var i = 0; i < n; i++) drops.push(newDrop(true));
     streaks = [];
     for (var j = 0; j < 5; j++) streaks.push(newStreak(true));
+    rainLayout();
+  }
+
+  function rainLayout() {
+    rW = innerWidth; rH = innerHeight;
+    rdpr = Math.min(devicePixelRatio || 1, 1.25);
+    rc.width = Math.round(rW * rdpr); rc.height = Math.round(rH * rdpr);
+    var n = Math.round(Math.min(rW < 760 ? 140 : 320, rW * rH / 4200));
+    rdrops = [];
+    for (var i = 0; i < n; i++) rdrops.push(newRDrop(true));
+  }
+  function newRDrop(any) {
+    var z = Math.pow(Math.random(), 1.6) * 0.8 + 0.2;
+    return { x: rnd(-0.05, 1.2) * rW, y: any ? rnd(0, rH) : rnd(-60, -10), z: z, v: (700 + 900 * z) * Math.max(0.7, rH / 900), l: 8 + 22 * z };
+  }
+  // page rain, drawn every frame wherever you are on the page
+  function pageRain(dt) {
+    var g = rctx, wind = 0.16;
+    g.setTransform(rdpr, 0, 0, rdpr, 0, 0);
+    g.clearRect(0, 0, rW, rH);
+    g.lineCap = 'round';
+    for (var b = 0; b < 3; b++) {
+      g.beginPath();
+      var zl = b / 3, zh = (b + 1) / 3;
+      for (var i = 0; i < rdrops.length; i++) {
+        var d = rdrops[i], zz = (d.z - 0.2) / 0.8;
+        if (zz < zl || zz >= zh) continue;
+        d.y += d.v * dt; d.x -= d.v * wind * dt;
+        if (d.y - d.l > rH || d.x < -40) { rdrops[i] = newRDrop(false); continue; }
+        g.moveTo(d.x, d.y); g.lineTo(d.x + d.l * wind, d.y - d.l);
+      }
+      g.strokeStyle = 'rgba(200,208,222,' + (0.08 + 0.12 * b + flash * 0.2) + ')';
+      g.lineWidth = 0.6 + 0.5 * b;
+      g.stroke();
+    }
   }
 
   function newDrop(any) {
@@ -136,6 +180,12 @@
     raf = 0;
     if (!on || !visible) return;
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; tm += dt;
+    pageRain(dt);
+    if (heroIn) heroFrame(dt);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function heroFrame(dt) {
     var g = ctx;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -144,28 +194,39 @@
     if (tm > nextFlash) {
       nextFlash = tm + rnd(6, 14);
       var t = 0; flashSeq = [];
+      flashX = rnd(0.08, 0.92);
       for (var k = 0, nk = 2 + (Math.random() * 2 | 0); k < nk; k++) { flashSeq.push([tm + t, rnd(0.5, 1)]); t += rnd(0.07, 0.22); }
     }
     while (flashSeq.length && flashSeq[0][0] <= tm) flash = Math.max(flash, flashSeq.shift()[1]);
     flash *= Math.pow(0.0009, dt);
 
-    var sky0 = P(0, -40)[1], sky1 = P(0, 470)[1];
+    // sky: its own canvas above the left-hand shade, so clouds and lightning span the full width
+    var sk = sctx;
+    sk.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sk.clearRect(0, 0, W, H);
+    var sky0 = Math.min(P(0, -40)[1], 0), sky1 = Math.max(P(0, 470)[1], H * 0.55);
     // storm clouds drifting left
-    g.globalCompositeOperation = 'source-over';
-    var cwid = W * 1.6, cx = -((tm * 9 * s) % cwid);
-    g.globalAlpha = 0.16;
-    g.drawImage(cloudTex, cx, sky0, cwid, sky1 - sky0); g.drawImage(cloudTex, cx + cwid, sky0, cwid, sky1 - sky0);
-    var cx2 = -((tm * 4 * s) % cwid);
-    g.globalAlpha = 0.1;
-    g.drawImage(cloudTex, cx2 + cwid * 0.3, sky0 + 20, cwid, (sky1 - sky0) * 0.8); g.drawImage(cloudTex, cx2 - cwid * 0.7, sky0 + 20, cwid, (sky1 - sky0) * 0.8);
+    sk.globalCompositeOperation = 'source-over';
+    var cwid = W * 1.6, cx = -((tm * 9 * Math.max(s, 0.6)) % cwid);
+    sk.globalAlpha = 0.14;
+    sk.drawImage(cloudTex, cx, sky0, cwid, sky1 - sky0); sk.drawImage(cloudTex, cx + cwid, sky0, cwid, sky1 - sky0);
+    var cx2 = -((tm * 4 * Math.max(s, 0.6)) % cwid);
+    sk.globalAlpha = 0.09;
+    sk.drawImage(cloudTex, cx2 + cwid * 0.3, sky0 + 20, cwid, (sky1 - sky0) * 0.8); sk.drawImage(cloudTex, cx2 - cwid * 0.7, sky0 + 20, cwid, (sky1 - sky0) * 0.8);
     if (flash > 0.01) {
+      sk.globalCompositeOperation = 'lighter';
+      sk.globalAlpha = flash * 0.6;
+      sk.drawImage(cloudTex, cx, sky0, cwid, sky1 - sky0); sk.drawImage(cloudTex, cx + cwid, sky0, cwid, sky1 - sky0);
+      // each strike lights the sky from a different spot across the width
+      var fr = Math.max(W * 0.5, 700 * s);
+      var fg = sk.createRadialGradient(flashX * W, sky0 + (sky1 - sky0) * 0.25, 0, flashX * W, sky0 + (sky1 - sky0) * 0.25, fr);
+      fg.addColorStop(0, 'rgba(190,205,255,' + (0.4 * flash) + ')'); fg.addColorStop(1, 'rgba(190,205,255,0)');
+      sk.globalAlpha = 1; sk.fillStyle = fg; sk.fillRect(0, 0, W, H);
+      sk.fillStyle = 'rgba(200,210,255,' + (0.06 * flash) + ')'; sk.fillRect(0, 0, W, H);
+      sk.globalCompositeOperation = 'source-over';
+    }
+    if (flash > 0.01) { // the photo behind lights up too
       g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = flash * 0.75;
-      g.drawImage(cloudTex, cx, sky0, cwid, sky1 - sky0); g.drawImage(cloudTex, cx + cwid, sky0, cwid, sky1 - sky0);
-      var fc = P(1540, 60), fr = 700 * s;
-      var fg = g.createRadialGradient(fc[0], fc[1], 0, fc[0], fc[1], fr);
-      fg.addColorStop(0, 'rgba(190,205,255,' + (0.45 * flash) + ')'); fg.addColorStop(1, 'rgba(190,205,255,0)');
-      g.globalAlpha = 1; g.fillStyle = fg; g.fillRect(0, 0, W, H);
       g.fillStyle = 'rgba(200,210,255,' + (0.05 * flash) + ')'; g.fillRect(0, 0, W, H);
     }
 
@@ -270,14 +331,12 @@
     g.globalAlpha = 1;
     if (splashes.length > 300) splashes.splice(0, splashes.length - 300);
     if (spray.length > 400) spray.splice(0, spray.length - 400);
-
-    raf = requestAnimationFrame(frame);
   }
   function kick() { if (on && visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
 
   // ---------- lifecycle ----------
   function want() { return root.dataset.theme === 'dark' && !reduce.matches; }
-  function onVis() { visible = !document.hidden && box && box.dataset.inview !== '0'; visible ? kick() : null; }
+  function onVis() { visible = !document.hidden && !!box; heroIn = !!box && box.dataset.inview !== '0'; visible ? kick() : null; }
   function start() {
     if (on || !want() || !document.body) return;
     if (!build()) return;
@@ -301,6 +360,7 @@
     document.removeEventListener('visibilitychange', onVis);
     if (ro) ro.disconnect(); if (io) io.disconnect(); ro = io = null;
     if (box) box.remove(); box = null;
+    if (rc) rc.remove(); rc = null;
     spray = []; splashes = [];
     root.classList.remove('f1-fx');
   }

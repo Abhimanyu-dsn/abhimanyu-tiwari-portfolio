@@ -1,4 +1,4 @@
-/* Page-load reveal: once the loader lifts, the page's blocks wave in one by one along a
+/* Page-load reveal: on load, the page's blocks wave in one by one along a
    diagonal (top-left to bottom-right), each one unfurling from its left edge like a flag on a
    pole. Blocks further down fade up softly as they scroll into view.
    In the dark F1 theme a chequered streak sweeps the diagonal ahead of them.
@@ -26,7 +26,7 @@
     var all = [].slice.call(document.querySelectorAll(UNITS));
     var set = new Set(all);
     return all.filter(function (el) {
-      if (el.closest('[hidden],dialog,.f1x,.f1h')) return false;
+      if (el.closest('[hidden],dialog,.f1h')) return false;
       for (var p = el.parentElement; p; p = p.parentElement) if (set.has(p)) return false; // outermost only
       var cs = getComputedStyle(el);
       return cs.display !== 'none' && cs.position !== 'fixed' && cs.visibility !== 'hidden';
@@ -110,14 +110,6 @@
     later.forEach(function (el) { io.observe(el); });
   }
 
-  function whenReady() {
-    if (root.classList.contains('f1-loading')) {
-      var mo = new MutationObserver(function () {
-        if (!root.classList.contains('f1-loading')) { mo.disconnect(); start(); }
-      });
-      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-    } else start();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenReady);
-  else whenReady();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

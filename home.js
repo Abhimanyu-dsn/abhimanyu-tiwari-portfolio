@@ -37,6 +37,31 @@
     dlg.addEventListener('close', function () { video.pause(); openBtn.focus(); });
   }
 
+  /* "Why Hire Me!" button: a tiny looping preview of the intro, playing while the hero is on screen */
+  function hirePreview() {
+    var v = document.querySelector('.hire-vid video');
+    var dlg = document.getElementById('intro-dialog');
+    if (!v || reduce) return;
+    v.muted = true;
+    var inView = true;
+    function sync() {
+      if (inView && !document.hidden && !(dlg && dlg.open)) {
+        if (v.preload === 'none') v.preload = 'auto';
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      } else v.pause();
+    }
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }).observe(v);
+    }
+    document.addEventListener('visibilitychange', sync);
+    if (dlg) {
+      dlg.addEventListener('close', sync);
+      document.querySelector('[data-intro-open]').addEventListener('click', function () { setTimeout(sync, 0); });
+    }
+    sync();
+  }
+
   introVideo();
+  hirePreview();
   countUp();
 })();

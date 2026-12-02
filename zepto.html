@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>try{var d=document.documentElement;d.dataset.theme="dark";var home=/(^|\/)(index\.html)?$/.test(location.pathname);if((home||sessionStorage.getItem("f1-intro")!=="1")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("f1-loading");["https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","/assets/js/f1-car3d.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)});setTimeout(function(){d.classList.remove("f1-loading")},4500)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("rv-pending");setTimeout(function(){d.classList.remove("rv-pending")},7000)}}catch(e){}</script>
+<script>try{var d=document.documentElement;d.dataset.theme="dark";if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("rv-pending");setTimeout(function(){d.classList.remove("rv-pending")},7000)}}catch(e){}</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zepto case study — Abhimanyu Tiwari</title>
@@ -355,6 +355,5 @@ html.wallet-open{overflow:hidden}
 </div>
 <script src="wallet.js" defer></script>
 <script src="assets/js/f1-reveal.js" defer></script>
-<script src="assets/js/f1-intro.js" defer></script>
 </body>
 </html>

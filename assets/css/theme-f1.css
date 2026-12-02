@@ -293,15 +293,10 @@
 [data-theme="dark"] .fx-dd [stop-color="#D9328A" i] { stop-color: #FF5A36; }
 @media (max-width: 640px) { [data-theme="dark"] .hero2 h1::after { display: none; } }
 
-/* ---- Loading screen: the page stays hidden until the race car has crossed ---- */
-html.f1-loading body { overflow: hidden; }
-html.f1-loading body > *:not(.f1x) { visibility: hidden; }
-html.f1-loading body::after {
-  content: ""; position: fixed; inset: 0; z-index: 2147482000; background: #080808;
-}
-
 /* ---- Page-load flag-wave reveal (assets/js/f1-reveal.js) ---- */
 html.rv-pending header, html.rv-pending main, html.rv-pending footer { opacity: 0; }
+/* home page: hidden until the swarm starts building it (assets/js/home-build.js) */
+html.hb-pending header, html.hb-pending main, html.hb-pending footer { opacity: 0; }
 .rv-wait { opacity: 0; }
 .rv-flag {
   position: fixed; left: 50%; top: 50%; z-index: 40; pointer-events: none;
