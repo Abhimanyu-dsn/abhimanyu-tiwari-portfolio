@@ -326,6 +326,8 @@ html.wallet-open{overflow:hidden}
 @media (max-width: 760px){.hero-xp{margin-top:8px}.hero-xp-logos{gap:16px 28px}}
 /* Hero ID card: sized so the whole card sits inside the first screen on desktop */
 @media (min-width: 1024px){.badge-scene{font-size:clamp(10px,min(1.05vw,1.62vh),14px);min-height:34em}.badge-swing{padding-top:12em}}
+/* Hero on wide screens: the ID card sits right after the text, leaving the right-hand side of the photo (the race car) clear */
+@media (min-width: 1024px){.hero2{justify-content:flex-start}.hero2-copy{flex:0 1 clamp(520px,40vw,780px)}}
 </style>
 <link rel="stylesheet" href="assets/css/theme-f1.css">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/+esm" crossorigin>

@@ -1,6 +1,6 @@
 /* F1 hero weather (home page, dark F1 theme only).
    Brings the night-race photo behind the hero to life: the car shakes with engine vibration,
-   its rain light blinks and throws red onto the wet track, the rear tyres kick up spray, ground
+   its rain light blinks and throws red onto the wet track, the rear tyres smoke and kick up spray, ground
    mist rushes past, storm clouds drift and flash with lightning, the floodlights flicker and
    rain falls and splashes on the track. Clouds and lightning sit on their own canvas above the
    left-hand shade so they span the full width; a fixed canvas behind the content rains over the
@@ -39,7 +39,7 @@
 
   var on = false, box, imgEl, carEl, cv, ctx, hero, raf = 0, last = 0, visible = true, ro = null, io = null;
   var W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0;
-  var cloudTex, mistTex, soft, softRed, drops = [], splashes = [], spray = [], streaks = [];
+  var cloudTex, mistTex, soft, softRed, smokeTex, drops = [], splashes = [], spray = [], streaks = [], smoke = [];
   var flash = 0, nextFlash = 0, flashSeq = [], tm = 0, flashX = 0.8;
   var sky, sctx, rc, rctx, rW = 0, rH = 0, rdpr = 1, rdrops = [], heroIn = true;
 
@@ -102,7 +102,7 @@
     if (!cloudTex) {
       cloudTex = noiseTex(320, 120, 120, 5, 0.42, 0.85, 0.8);
       mistTex = noiseTex(320, 48, 90, 4, 0.3, 0.8, 1.2);
-      soft = sprite(210, 215, 225); softRed = sprite(255, 40, 20);
+      soft = sprite(210, 215, 225); softRed = sprite(255, 40, 20); smokeTex = sprite(150, 152, 158);
     }
     root.classList.add('f1-fx');
     return true;
@@ -115,8 +115,22 @@
     dpr = Math.min(devicePixelRatio || 1, W < 760 ? 1.25 : 1.5);
     cv.width = sky.width = Math.round(W * dpr); cv.height = sky.height = Math.round(H * dpr);
     s = Math.max(W / IW, H / IH);
+    var scene = W >= 1024 && document.querySelector('.badge-scene'), cardR = 0;
+    if (scene) {
+      // desktop: shrink the photo (never narrower than the screen) until the car fits right of the ID card
+      cardR = scene.getBoundingClientRect().right - box.getBoundingClientRect().left;
+      var space = W - 16 - (cardR + 24);
+      s = Math.max(W / IW, Math.min(s, space / (CAR_BOX[2] - CAR_BOX[0])));
+    }
     var dw = IW * s, dh = IH * s;
     ox = (W - dw) * 0.7; oy = H - dh;
+    if (scene) {
+      // slide the photo so the car starts just right of the card, keeping its rain light on screen
+      ox = Math.max(W - dw, Math.min(cardR + 24 - CAR_BOX[0] * s, W - 30 - LIGHT[0] * s));
+    }
+    // a shrunk photo leaves dark sky above it: fade its top edge into the page
+    var fade = oy > 1 ? 'linear-gradient(to bottom,transparent ' + oy.toFixed(0) + 'px,#000 ' + (oy + 180 * s).toFixed(0) + 'px)' : '';
+    imgEl.style.webkitMaskImage = imgEl.style.maskImage = fade;
     var bs = dw.toFixed(1) + 'px ' + dh.toFixed(1) + 'px';
     imgEl.style.backgroundSize = bs;
     imgEl.style.backgroundPosition = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
@@ -278,6 +292,29 @@
     g.globalAlpha = 0.28 * blink; g.drawImage(softRed, -40 * s, -40 * s, 80 * s, 80 * s);
     g.restore();
 
+    // tyre smoke: thick grey clouds billowing off the bottom of the rear tyres as it powers out
+    var srate = W < 760 ? 10 : 22;
+    for (var e2 = 0; e2 < TYRES.length; e2++) {
+      var acc2 = srate * dt + Math.random();
+      var side2 = e2 === 0 ? -1 : 1, tp = P(TYRES[e2][0], TYRES[e2][1] + 16);
+      while (acc2-- >= 1) smoke.push({ x: tp[0] + rnd(-14, 14) * s, y: tp[1] + rnd(-4, 6) * s, vx: side2 * rnd(30, 140) * s, vy: rnd(-25, 35) * s,
+        r0: rnd(10, 18) * s, r1: rnd(70, 150) * s, life: rnd(1.1, 2.1), t: 0, rot: rnd(0, 6.28), spin: rnd(-0.6, 0.6) });
+    }
+    g.globalCompositeOperation = 'source-over';
+    for (var mi = smoke.length - 1; mi >= 0; mi--) {
+      var m = smoke[mi];
+      m.t += dt;
+      if (m.t >= m.life) { smoke.splice(mi, 1); continue; }
+      m.x += m.vx * dt; m.y += m.vy * dt; m.vx *= 1 - 0.9 * dt; m.vy -= 8 * s * dt; m.rot += m.spin * dt;
+      var mu = m.t / m.life, mr = m.r0 + (m.r1 - m.r0) * Math.sqrt(mu);
+      var ma = Math.min(1, mu * 6) * Math.pow(1 - mu, 1.6);
+      g.globalAlpha = ma * 0.34;
+      g.save(); g.translate(m.x, m.y); g.rotate(m.rot); g.scale(1.35, 0.8);
+      g.drawImage(smokeTex, -mr, -mr, mr * 2, mr * 2);
+      g.restore();
+    }
+    if (smoke.length > 260) smoke.splice(0, smoke.length - 260);
+
     // tyre spray: rolling clouds of water thrown up behind the rear wheels
     var rate = W < 760 ? 18 : 36;
     for (var e = 0; e < TYRES.length; e++) {
@@ -361,7 +398,7 @@
     if (ro) ro.disconnect(); if (io) io.disconnect(); ro = io = null;
     if (box) box.remove(); box = null;
     if (rc) rc.remove(); rc = null;
-    spray = []; splashes = [];
+    spray = []; splashes = []; smoke = [];
     root.classList.remove('f1-fx');
   }
   function sync() { want() ? start() : stop(); }
