@@ -178,9 +178,9 @@ section[aria-labelledby="testi-title"]{gap:24px !important}
 .hero2-lede p{margin:0}.hero2-lede p+p{margin-top:12px}
 .hire-vid{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #E10600;background:#1A1A1A}
 .hire-vid video{display:block;width:100%;height:100%;object-fit:cover}
-.hire-play{position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-radius:50%;background:#E10600;color:#fff;display:flex;align-items:center;justify-content:center}
-.hire-play .ms{font-size:9px;fill:currentColor;margin-left:1px}
-@media (max-width: 760px){.hero-actions .hire-btn{padding:0 14px 0 6px !important;gap:8px !important}.hire-vid{width:36px;height:36px}}
+.hire-play{flex:none;width:32px;height:32px;border-radius:50%;background:#E10600;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.hire-play .ms{font-size:14px;fill:currentColor;margin-left:2px}
+@media (max-width: 760px){.hero-actions .hire-btn{padding:0 8px 0 6px !important;gap:8px !important}.hire-play{width:28px;height:28px}.hire-vid{width:36px;height:36px}}
 @media (max-width: 1023px){.hero2-lede{width:auto !important;max-width:100%}}
 /* ---------- Responsive layer (tablet + mobile) ---------- */
 img{max-width:100%}
@@ -383,7 +383,7 @@ html.wallet-open{overflow:hidden}
 </ul>
 <div class="hero-actions" style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px">
 <a href="#work" class="m3-btn m3-filled hero-btn" style="height: 56px; padding: 0 24px 0 28px; border-radius: 28px; background: var(--md-primary); color: var(--md-on-primary); font-size: var(--fs-body); font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><span class="hide-sm">See selected work</span><span class="show-sm">Selected work</span><svg class="ms" aria-hidden="true" style="font-size: var(--fs-title)"><use href="assets/icons/lucide.svg#arrow-down"></use></svg></a>
-<button type="button" class="m3-btn hero-btn hire-btn" data-intro-open aria-haspopup="dialog" style="height: 56px; padding: 0 24px 0 8px; border-radius: 28px; border: 0; background: var(--md-primary-container); color: var(--md-on-primary-container); font-family: inherit; font-size: var(--fs-body); font-weight: 600; display: inline-flex; align-items: center; gap: 12px"><span class="hire-vid" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/video/intro-preview-poster.webp" src="assets/video/intro-preview.mp4"></video><span class="hire-play"><svg class="ms"><use href="assets/icons/lucide.svg#play"></use></svg></span></span><span>Why Hire Me!</span></button>
+<button type="button" class="m3-btn hero-btn hire-btn" data-intro-open aria-haspopup="dialog" style="height: 56px; padding: 0 10px 0 8px; border-radius: 28px; border: 0; background: var(--md-primary-container); color: var(--md-on-primary-container); font-family: inherit; font-size: var(--fs-body); font-weight: 600; display: inline-flex; align-items: center; gap: 12px"><span class="hire-vid" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/video/intro-preview-poster.webp" src="assets/video/intro-preview.mp4"></video></span><span>Why Hire Me!</span><span class="hire-play" aria-hidden="true"><svg class="ms"><use href="assets/icons/lucide.svg#play"></use></svg></span></button>
 </div>
 <div class="hero-xp" role="group" aria-label="Experience">
 <span class="hero-xp-label">Experience at</span>
