@@ -1,0 +1,34 @@
+/* Kind words scroll (see assets/js/kind.js) */
+.ks-back{position:fixed;inset:0;z-index:118;background:color-mix(in srgb,var(--paper) 45%,transparent);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);opacity:0;transition:opacity .35s ease}
+.ks-back.on{opacity:1}
+:root[data-theme="dark"] .ks-back{background:rgba(8,8,10,.55)}
+.ks{position:fixed;inset:0;margin:auto;z-index:120;width:min(580px,calc(100vw - 32px));height:fit-content;max-height:calc(100vh - 48px);
+ display:flex;flex-direction:column;align-items:stretch;transform-origin:50% 50%}
+.ks[hidden],.ks-back[hidden]{display:none}
+/* the two rollers */
+.ks-roll{position:relative;z-index:2;display:block;height:16px;margin:0 -14px;border-radius:9px;
+ background:linear-gradient(180deg,#5a4630 0%,#a88a62 38%,#6e5638 70%,#3e2f1f 100%);box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.ks-roll::before,.ks-roll::after{content:"";position:absolute;top:-3px;width:12px;height:22px;border-radius:6px;background:linear-gradient(180deg,#2e2318,#7d6445 45%,#2e2318)}
+.ks-roll::before{left:-6px}.ks-roll::after{right:-6px}
+.ks-roll.top{margin-bottom:-6px}.ks-roll.bot{margin-top:-6px}
+/* the paper */
+.ks-paper{position:relative;z-index:1;overflow:auto;padding:22px 26px 26px;color:#2a2117;
+ background:linear-gradient(90deg,rgba(120,90,50,.12),transparent 6%,transparent 94%,rgba(120,90,50,.12)),#f7f0e1;
+ box-shadow:inset 0 10px 14px -10px rgba(80,55,25,.35),inset 0 -10px 14px -10px rgba(80,55,25,.35)}
+:root[data-theme="dark"] .ks-paper{color:#efe7d6;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 6%,transparent 94%,rgba(0,0,0,.25)),#2a241b}
+.ks-head{display:flex;align-items:center;gap:14px;padding-bottom:6px}
+.ks-head img,.ks-ini{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;filter:grayscale(1);box-shadow:0 0 0 2px rgba(120,90,50,.35)}
+.ks-ini{display:grid;place-items:center;font:600 20px/1 'Geist',system-ui,sans-serif;background:#e6dac3}
+.ks-who{display:grid;gap:2px;min-width:0}
+.ks-who b{font:600 17px/1.25 'Geist',system-ui,sans-serif}
+.ks-who small{font-size:13.5px;opacity:.72}
+.ks-li{margin-left:auto;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#0a66c2;color:#fff}
+.ks-li svg{width:17px;height:17px;fill:currentColor}
+.ks-q{margin:16px 0 0;padding-top:16px;border-top:1px dashed rgba(120,90,50,.35);font:400 18px/1.7 'Geist',system-ui,sans-serif;letter-spacing:-.005em}
+.ks-x{position:absolute;z-index:3;top:-48px;right:0;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;font-size:15px;color:var(--ink);
+ background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 6px 16px rgba(0,0,0,.15);opacity:0;transition:opacity .25s}
+.ks.done .ks-x{opacity:1}
+.ks-x:focus-visible,.ks-li:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tcard{cursor:pointer}
+@media(max-width:560px){.ks-q{font-size:16px}.ks-paper{padding:18px 18px 20px}.ks-x{top:-46px}}

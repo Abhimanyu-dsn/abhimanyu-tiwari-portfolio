@@ -1,0 +1,138 @@
+/* Dock: floating liquid-glass bar at the bottom of the minimal home page.
+   Opening an item fans its previews upward in a curve, like a macOS Dock stack in Fan view. */
+body{padding-bottom:120px}
+.dock{--glass:rgba(255,255,255,.26);--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.35);--shadow:rgba(30,25,60,.22);--tile:#fdfcf9;--tile-ink:#151513;
+ position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:60}
+:root[data-theme="dark"] .dock{--glass:rgba(22,22,26,.34);--rim:rgba(255,255,255,.4);--rim2:rgba(255,255,255,.08);--shadow:rgba(0,0,0,.55);--tile:#232326;--tile-ink:#f1efe8}
+.dock-glass{position:relative;isolation:isolate;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;border-radius:24px;
+ background:var(--glass);
+ -webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);
+ backdrop-filter:url(#liquid-dock) blur(12px) saturate(190%) brightness(1.05);
+ box-shadow:inset 1.5px 1.5px 0 var(--rim2),inset -1px -1px 0 var(--rim2),inset 0 0 18px var(--rim2),0 18px 40px var(--shadow),0 2px 6px var(--shadow)}
+.dock-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:-1;
+ background:linear-gradient(135deg,var(--rim),transparent 30%,transparent 70%,var(--rim));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.dock-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.35),transparent 55%)}
+:root[data-theme="dark"] .dock-glass::after{background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.08),transparent 55%)}
+
+/* icons, with Dock-style magnification */
+.dk-item{position:relative;display:flex;flex-direction:column;align-items:center}
+.dk-btn{width:50px;height:50px;padding:0;border:0;border-radius:13px;display:grid;place-items:center;cursor:pointer;color:var(--tile-ink);
+ background:linear-gradient(180deg,var(--tile),color-mix(in srgb,var(--tile) 86%,#888));
+ box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 1px rgba(0,0,0,.06),0 4px 10px rgba(0,0,0,.16);
+ transform-origin:50% 100%;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
+.dk-btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dk-btn svg .solid,.dk-btn svg.solid{fill:currentColor;stroke:none}
+.dk-photo{width:100%;height:100%;border-radius:13px;object-fit:cover;object-position:center 20%}
+:root:not([data-theme="dark"]) .dk-photo{filter:grayscale(1)}
+.aclock circle:first-child{fill:var(--tile);stroke:currentColor;stroke-width:2}
+.aclock .ticks{stroke:currentColor;stroke-width:2}
+.aclock .hh{stroke:currentColor;stroke-width:3;stroke-linecap:round;transform-origin:24px 24px}
+.aclock .mh{stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-origin:24px 24px}
+.aclock .pin{fill:#e0442a;stroke:none}
+.dk-btn .aclock{width:42px;height:42px}
+@media(hover:hover){
+ .dk-item:hover .dk-btn{transform:scale(1.28) translateY(-6px)}
+ .dk-item:hover+.dk-item .dk-btn,.dk-item:has(+.dk-item:hover) .dk-btn{transform:scale(1.12) translateY(-3px)}
+}
+.dk-item.open .dk-btn{transform:scale(1.18) translateY(-5px)}
+.dk-item.open::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:var(--tile-ink);opacity:.7}
+.dk-tip{display:none}
+.dk-sep{align-self:stretch;width:1px;margin:6px 2px;background:var(--rim2);box-shadow:1px 0 0 rgba(0,0,0,.08)}
+.dk-btn:focus-visible{outline:2px solid var(--tile-ink);outline-offset:3px}
+
+/* fan */
+.fan{--step:min(74px,calc((100vh - 220px) / var(--n)));--dir:1;--shift:0px;position:absolute;left:50%;bottom:calc(100% + 18px);width:0;height:0;translate:var(--shift) 0;transition:translate .3s}
+#fan-me{--step:138px}
+#fan-xp,#fan-kind{--step:min(70px,calc((100vh - 220px) / var(--n)))}
+.dk-item.open .fan::before{content:"";position:absolute;left:-90px;width:180px;bottom:-24px;height:30px}
+.fan-i{position:absolute;left:0;bottom:0;display:block;text-decoration:none;color:inherit;
+ opacity:0;visibility:hidden;transform:translate(-50%,16px) scale(.3);transform-origin:50% 100%;
+ transition:transform .22s ease-in,opacity .18s,visibility 0s .22s}
+.dk-item.open .fan-i{opacity:1;visibility:visible;
+ transform:translate(calc(-50% + var(--dir) * var(--x)),calc(var(--i) * -1 * var(--step))) rotate(calc(var(--dir) * var(--r)));
+ transition:transform .5s cubic-bezier(.2,1.35,.35,1) calc(var(--i) * 38ms),opacity .25s calc(var(--i) * 38ms),visibility 0s}
+.fan-card{display:block;border-radius:12px;overflow:hidden;background:var(--tile);color:var(--tile-ink);
+ box-shadow:0 12px 26px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.18),0 0 0 .5px rgba(0,0,0,.2);transition:transform .2s}
+.fan-i:hover .fan-card,.fan-i:focus-visible .fan-card{transform:scale(1.06)}
+.fan-i:focus-visible{outline:none}
+.fan-i:focus-visible .fan-card{box-shadow:0 0 0 2.5px var(--tile-ink),0 12px 26px rgba(0,0,0,.28)}
+.fan-lbl{position:absolute;top:50%;right:calc(100% + 10px);translate:0 -50%;white-space:nowrap;padding:4px 10px;border-radius:7px;
+ font:500 12.5px/1.3 'Geist',system-ui,sans-serif;color:#fff;background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.fan[data-lbl="right"] .fan-lbl{right:auto;left:calc(100% + 10px)}
+/* card kinds */
+.f-thumb .fan-card{width:128px;aspect-ratio:16/10}
+.f-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.f-row .fan-card{display:flex;align-items:center;gap:10px;width:230px;padding:8px 12px 8px 8px}
+.f-row.f-wide .fan-card{width:260px}
+.f-row .logo{width:38px;height:38px;flex:none;border-radius:9px;object-fit:contain;background:#fff;padding:4px}
+.f-row .face{width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;filter:grayscale(1)}
+.f-row .tx{display:grid;gap:1px;min-width:0}
+.f-row .tx b{font-size:13px;font-weight:600}
+.f-row .tx small{font-size:12px;line-height:1.35;color:color-mix(in srgb,var(--tile-ink) 70%,transparent);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f-icon .fan-card{border-radius:14px}
+.tile{display:grid;place-items:center;width:52px;height:52px}
+.tile svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile svg.solid,.tile .dot{fill:currentColor;stroke:none}
+.tile.play{background:var(--tile-ink);color:var(--tile)}
+.f-photo .fan-card{border-radius:18px}
+.f-photo .me{display:block;width:124px;height:124px;object-fit:cover;object-position:center 20%}
+.f-clock .fan-card{width:200px;padding:16px 18px;text-align:left}
+.clock-card b{display:block;font:600 40px/1 'Geist',system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock-card small{display:block;margin-top:6px;font-size:13px;color:color-mix(in srgb,var(--tile-ink) 70%,transparent)}
+@media(max-width:560px){
+ .dock{bottom:10px}.dock-glass{gap:5px;padding:6px 7px;border-radius:20px}
+ .dk-btn{width:42px;height:42px;border-radius:11px}.dk-btn svg{width:22px;height:22px}.dk-btn .aclock{width:36px;height:36px}
+ .f-thumb .fan-card{width:110px}.f-row .fan-card{width:200px}.f-row.f-wide .fan-card{width:220px}
+}
+@media(prefers-reduced-motion:reduce){.dk-btn,.fan-i,.dk-item.open .fan-i,.fan{transition:none}}
+/* spacing: cards never overlap */
+.f-thumb .fan-card{width:112px}
+#fan-work{--step:min(82px,calc((100vh - 200px) / var(--n)))}
+#fan-social{--step:66px}
+
+/* ── Round 3: a compact, centred bar (sized to its icons, like the macOS Dock) with room between icons ── */
+.dock-glass{gap:14px;padding:10px 16px;border-radius:26px}
+.dk-sep{margin:6px 3px}
+/* photo: same square tile as the other icons */
+.dk-item[data-key="me"] .dk-btn{display:block;overflow:hidden;padding:3px}
+.dk-item[data-key="me"] .dk-photo{display:block;width:100%;height:100%;aspect-ratio:1;border-radius:10px}
+@media(max-width:560px){.dk-item[data-key="me"] .dk-photo{border-radius:8px}}
+/* margin mode: cards leave the bar and stack in the empty space beside the content */
+.dk-item.open .fan.side-mode::before{display:none}
+.fan.measure,.fan.measure .fan-i{transition:none!important}
+.fan.side-mode .fan-i{transition:transform .2s ease-in,opacity .16s,visibility 0s .2s}
+.dk-item.open .fan.side-mode .fan-i{transition:transform .62s cubic-bezier(.22,1.18,.36,1) calc(var(--i) * 45ms),opacity .22s calc(var(--i) * 45ms),visibility 0s}
+/* narrow screens with no margin: soften the page behind the open fan so it reads as a layer, not clutter */
+.dock-scrim{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:color-mix(in srgb,var(--paper,#f4f2ec) 55%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dock-scrim.on{opacity:1}
+:root[data-theme="dark"] .dock-scrim{background:rgba(10,10,12,.55)}
+.fan.side-mode{transition:translate .5s cubic-bezier(.22,1,.36,1)}
+/* wide cards (Experience, Kind words): name pill sits just above each card so the stack fits in the margin */
+.fan.wide-side{--step:88px!important}
+.fan.wide-side .fan-lbl{top:auto;bottom:calc(100% + 5px);translate:none;right:auto;left:0}
+.fan.wide-side[data-lbl="right"] .fan-lbl{left:auto;right:0}
+@media(max-width:560px){.dock-glass{gap:7px;padding:7px 9px;border-radius:22px}}
+
+/* stack heading: continues the curve one slot above the top card, arrives last */
+.fan-h{position:absolute;left:0;bottom:0;white-space:nowrap;pointer-events:none;z-index:3;
+ padding:6px 13px;border-radius:10px;font:600 14px/1.2 'Geist',system-ui,sans-serif;letter-spacing:-.01em;color:var(--tile-ink);
+ background:color-mix(in srgb,var(--tile) 94%,transparent);box-shadow:0 8px 20px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.18);
+ opacity:0;transform:translate(-50%,16px) scale(.3);transform-origin:50% 100%;transition:transform .22s ease-in,opacity .18s}
+.dk-item.open .fan-h{opacity:1;
+ transform:translate(calc(-50% + var(--dir) * var(--hxc,0px)),calc(-1 * var(--hy,300px))) rotate(calc(var(--dir) * var(--hr,0deg)));
+ transition:transform .5s cubic-bezier(.2,1.35,.35,1) calc(var(--hn,4) * 38ms),opacity .25s calc(var(--hn,4) * 38ms)}
+.fan.measure .fan-h{transition:none!important}
+
+/* Kind words: each card opens that person's LinkedIn; just the icon */
+.f-row .li-badge{margin-left:auto;align-self:flex-start;flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:#0a66c2;color:#fff}
+.li-mini{width:13px;height:13px;fill:currentColor}
+.fan.wide-side#fan-kind{--step:96px!important}
+
+/* page open / close (Genie, like macOS) */
+.genie{position:fixed;inset:0;width:100vw;height:100vh;z-index:200;pointer-events:none;filter:drop-shadow(0 14px 34px rgba(0,0,0,.22))}
+#fan-kind{--step:min(84px,calc((100vh - 220px) / var(--n)))}
+/* "Tap to reveal" on the small testimonial cards (the whole card opens the scroll; this is its visible cue) */
+.f-row .tx .reveal{justify-self:start;margin-top:5px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.02em;line-height:1.3;color:var(--tile-ink);background:color-mix(in srgb,var(--tile-ink) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tile-ink) 18%,transparent);transition:background .2s}
+.fan-i:hover .reveal,.fan-i:focus-visible .reveal{background:color-mix(in srgb,var(--tile-ink) 16%,transparent)}
