@@ -1,0 +1,144 @@
+/* Home: folder navigation on the left, intro on the right (see folders.js). Uses the site's own tokens. */
+
+/* the intro stays in the middle until you move onto the folders, then slides right */
+main#top{transition:transform .65s cubic-bezier(.2,1,.3,1)}
+html.intro-right main#top{transform:translateX(var(--intro-shift,0px))}
+
+.fnav{--spring:cubic-bezier(.2,1.15,.32,1);--ease:cubic-bezier(.22,.9,.28,1);
+  --edge:color-mix(in srgb,var(--ink) 16%,transparent);--edge-hi:color-mix(in srgb,var(--ink) 75%,transparent);
+  --glass0:color-mix(in srgb,var(--card) 92%,var(--ink) 8%);--glass1:color-mix(in srgb,var(--card) 70%,transparent)}
+@media (min-width:1000px){
+  .fnav{position:absolute;top:128px;left:clamp(24px,2.6vw,52px);z-index:20}
+}
+
+/* ---------- folders ---------- */
+.f-stack{display:flex;flex-direction:column;gap:16px}
+.fnav:not(.in){pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
+.fnav .folder{opacity:0;translate:-130% 0;rotate:-6deg;transition:translate .5s cubic-bezier(.5,0,.8,.4) calc((2 - var(--n,0)) * 50ms),rotate .5s ease calc((2 - var(--n,0)) * 50ms),opacity .3s ease calc((2 - var(--n,0)) * 50ms),transform .32s var(--spring),filter .3s ease}
+.fnav.in .folder{opacity:1;translate:0 0;rotate:0deg;transition:translate .6s var(--spring) calc(var(--n,0) * 80ms),rotate .6s var(--spring) calc(var(--n,0) * 80ms),opacity .35s ease calc(var(--n,0) * 80ms),transform .32s var(--spring),filter .3s ease}
+.fnav.in.has-open .folder:not(.on){opacity:.55}
+.folder[data-k="1"]{--n:1}.folder[data-k="2"]{--n:2}
+.folder{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer;
+  width:230px;height:var(--fh,196px);padding:40px 22px 24px;color:var(--ink);
+  transform-origin:left center}
+@media (max-height:820px) and (min-width:1000px){.folder{--fh:182px;padding:36px 20px 22px}.f-title{font-size:18px}.f-ico{margin-bottom:9px}}
+.f-shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,.28));transition:filter .32s ease}
+.f-shape path{stroke:var(--edge);stroke-width:1.5;transition:stroke .3s ease}
+.f-g0{stop-color:var(--glass0)}.f-g1{stop-color:var(--glass1)}
+.f-ico{display:block;flex:none;width:22px;height:22px;margin-bottom:12px;color:var(--ink2)}
+.f-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.f-title{font-size:20px;font-weight:600;line-height:1.22;letter-spacing:-.015em;max-width:180px}
+.f-count{margin-top:auto;padding-top:10px;font-size:13px;line-height:1.2;color:var(--ink2)}
+
+/* open: this folder comes forward with a brighter edge, the others fall back */
+.folder.on{transform:translateX(4px) scale(1.035)}
+.folder.on .f-shape{filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(255,255,255,.18)) drop-shadow(0 16px 30px rgba(0,0,0,.35))}
+.folder.on .f-shape path{stroke:var(--edge-hi)}
+.fnav.has-open .folder:not(.on){transform:scale(.97) translateX(-2px);filter:saturate(.7)}
+.folder:not(.on):hover .f-shape path{stroke:color-mix(in srgb,var(--ink) 34%,transparent)}
+.folder:focus-visible{outline:none}
+.folder:focus-visible .f-shape path{stroke:var(--edge-hi);stroke-width:2}
+
+/* ---------- the canvas that grows out of the open folder ---------- */
+.f-canvas{position:absolute;box-sizing:border-box;padding:22px 24px 24px;border-radius:24px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--card) 82%,transparent),color-mix(in srgb,var(--card) 58%,transparent));
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:inset 0 0 0 1.5px var(--edge-hi),0 0 22px rgba(255,255,255,.07),0 26px 60px rgba(0,0,0,.4);
+  transform-origin:0 var(--hook,50%);transition:top .45s var(--spring)}
+.f-canvas::before{content:"";position:absolute;left:-12px;top:calc(var(--hook,50%) - 26px);width:14px;height:52px}   /* invisible bridge back to the folder */
+.f-canvas.open{animation:fc-in .5s var(--spring) both}
+.f-canvas.closing{animation:fc-out .3s var(--ease) both}
+@keyframes fc-in{from{opacity:0;transform:scale(.96);clip-path:inset(calc(var(--hook,50%) - 40px) 100% calc(100% - var(--hook,50%) - 40px) 0 round 24px)}
+  60%{opacity:1}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 24px)}}
+@keyframes fc-out{from{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 24px)}
+  to{opacity:0;transform:scale(.96);clip-path:inset(calc(var(--hook,50%) - 40px) 100% calc(100% - var(--hook,50%) - 40px) 0 round 24px)}}
+
+.fc-head{margin-bottom:18px}
+.fc-title{margin:0;font-size:22px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.fc-count{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.f-canvas.swap .fc-head{animation:fc-fade .35s var(--ease) both}
+@keyframes fc-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.fc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fc-card{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 88%,var(--ink) 4%);box-shadow:inset 0 0 0 1px var(--edge);
+  animation:fc-card .42s var(--spring) both;animation-delay:calc(.14s + var(--i) * 85ms);transition:transform .25s var(--spring),box-shadow .25s ease}
+@keyframes fc-card{from{opacity:0;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:none}}
+.fc-card:hover,.fc-card:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--edge-hi),0 12px 26px rgba(0,0,0,.3);outline:none}
+.fc-img{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--paper)}
+.fc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.fc-card:hover .fc-img img{transform:scale(1.04)}
+.fc-txt{display:grid;gap:3px;padding:12px 40px 14px 14px}
+.fc-txt b{font-size:15px;font-weight:600}
+.fc-txt small{font-size:12px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc-arrow{position:absolute;right:12px;bottom:16px;width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--spring),stroke .2s}
+.fc-card:hover .fc-arrow{transform:translate(2px,-2px);stroke:var(--ink)}
+
+/* ---------- smaller screens: folders sit in a row under the intro; the canvas opens below them ---------- */
+@media (max-width:999.98px){
+  .fnav{position:relative;width:min(580px,calc(100% - 40px));margin:-24px auto 150px}
+  .f-stack{flex-direction:row;gap:10px}
+  .folder{flex:1;width:auto;--fh:136px;padding:34px 12px 16px}
+  .fnav:not(.in){display:none}
+  html.intro-right main#top{transform:none}
+  .f-ico{display:none}
+  .f-title{font-size:14px;max-width:none}
+  .f-count{margin-top:6px;font-size:11.5px}
+  .folder.on{transform:translateY(-3px) scale(1.02)}
+  .fnav.has-open .folder:not(.on){transform:scale(.97)}
+  .f-canvas{position:relative;margin-top:14px;padding:18px;transform-origin:50% 0}
+  .f-canvas::before{display:none}
+  .fc-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+  .fc-cards::-webkit-scrollbar{display:none}
+  .fc-card{flex:0 0 72%;scroll-snap-align:start}
+  @keyframes fc-in{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fc-out{from{opacity:1}to{opacity:0;transform:translateY(-6px) scale(.98)}}
+}
+
+/* reduced motion: no movement, just appear */
+.fnav.still *,.fnav.still{animation:none!important;transition:none!important}
+
+
+/* ================= premium showcase canvas (visual refinement) =================
+   Deep charcoal glass in both themes, so the image-led cards read the same everywhere. */
+.f-canvas{--cv-ink:#f2f0ea;--cv-ink2:rgba(242,240,234,.56);--cv-line:rgba(255,255,255,.09);
+  background:
+    radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.055),transparent 55%),
+    radial-gradient(90% 80% at 100% 100%,rgba(255,255,255,.025),transparent 60%),
+    rgba(17,18,21,.78);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.10),inset 1px 0 0 rgba(255,255,255,.04),
+    0 1px 2px rgba(0,0,0,.3),0 28px 70px rgba(0,0,0,.45);
+  padding:22px 22px 22px;border-radius:24px}
+.fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.fc-title{color:var(--cv-ink);font-size:21px}
+.fc-count{color:var(--cv-ink2)}
+.fc-next{all:unset;box-sizing:border-box;flex:none;width:44px;height:34px;display:grid;place-items:center;border-radius:999px;cursor:pointer;color:var(--cv-ink);
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.08);transition:background .25s ease,box-shadow .25s ease}
+.fc-next svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.fc-next:hover,.fc-next:focus-visible{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.fc-next:hover svg{transform:translateX(2px)}
+.fc-next:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+
+/* cards: image on top (~64%), information below on a slightly lighter tone */
+.fc-card{border-radius:18px;background:#121317;color:var(--cv-ink);
+  box-shadow:inset 0 0 0 1px var(--cv-line),0 10px 24px rgba(0,0,0,.28);
+  animation:fc-card-soft .55s var(--ease) both;animation-delay:calc(.16s + var(--i) * 85ms);
+  transition:box-shadow .3s ease,transform .35s var(--ease)}
+@keyframes fc-card-soft{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fc-img{aspect-ratio:16/10;background:#0b0c0f;position:relative}
+.fc-img::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%,transparent 72%,rgba(0,0,0,.28))}
+.fc-img img{animation:fc-img-in .9s var(--ease) both;animation-delay:calc(.16s + var(--i) * 85ms);transition:transform .7s var(--ease)}
+@keyframes fc-img-in{from{transform:scale(1.07)}to{transform:scale(1)}}
+.fc-txt{padding:12px 40px 14px 14px;gap:2px;background:rgba(255,255,255,.025);border-top:1px solid rgba(255,255,255,.06)}
+.fc-txt b{font-size:15px;color:var(--cv-ink)}
+.fc-txt small{color:var(--cv-ink2);-webkit-line-clamp:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-arrow{stroke:var(--cv-ink2);bottom:15px;right:13px;width:17px;height:17px}
+
+.fc-card:hover,.fc-card:focus-visible{transform:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 14px 30px rgba(0,0,0,.36);outline:none}
+.fc-card:hover .fc-img img,.fc-card:focus-visible .fc-img img{transform:scale(1.06)}
+.fc-card:hover .fc-arrow,.fc-card:focus-visible .fc-arrow{transform:translate(3px,-3px);stroke:var(--cv-ink)}
+.f-canvas.swap .fc-head>div{animation:fc-fade .35s var(--ease) both}
+.f-canvas.swap .fc-head{animation:none}
