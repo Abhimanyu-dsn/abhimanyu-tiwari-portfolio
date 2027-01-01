@@ -21,6 +21,12 @@
     const ol = nav.querySelector('ol');
     heads.forEach((h) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim(); li.append(a); ol.append(li); });
     sheet.before(nav);
+    // below the wide layout, the Sections button shows once the page intro has scrolled away
+    const intro = document.querySelector('.intro-pane');
+    const ready = (on) => nav.classList.toggle('is-ready', on);
+    if (intro && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => ready(!e.isIntersecting || matchMedia('(min-width: 1320px)').matches), { threshold: 0.15 }).observe(intro);
+    } else ready(true);
     const btn = nav.querySelector('.ix-btn'), panel = nav.querySelector('.ix-panel');
     const wide = matchMedia('(min-width: 1320px)');
     const setOpen = (o) => { btn.setAttribute('aria-expanded', String(o)); panel.hidden = !o && !wide.matches; };
@@ -51,6 +57,19 @@
     };
     addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
     mark();
+  }
+
+  /* arriving from a homepage section chip (page.html#sec-...): land on the whole section, label included,
+     and settle again as lazy images above it load */
+  if (location.hash.length > 1) {
+    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const box = t && (t.closest('section.cs') || t);
+    if (box) {
+      let n = 0, user = false;
+      ['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, () => { user = true; }, { once: true, passive: true }));
+      const land = () => { if (user) return; const off = box.getBoundingClientRect().top - 24; if (Math.abs(off) > 4) scrollBy(0, off); if (n++ < 6) setTimeout(land, 250); };
+      requestAnimationFrame(land);
+    }
   }
 
   /* ---------- lightbox ---------- */
