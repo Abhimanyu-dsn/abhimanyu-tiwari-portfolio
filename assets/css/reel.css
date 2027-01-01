@@ -1,8 +1,8 @@
 /* Home: Kind words scroll reel (see reel.js) */
 /* as wide as a spread project deck above it */
 .rl-wrap{box-sizing:content-box;max-width:calc(var(--dk-cw,280px) * 3 + 56px);margin:40px auto 0;padding:0 24px}
-.rl-h{margin:0 0 22px;text-align:center;font-size:clamp(28px,3vw,46px);line-height:1.1;letter-spacing:-.03em;font-weight:600;color:var(--ink)}
-.rl{position:relative;display:flex;gap:10px;overflow:hidden;border-radius:14px;outline:none;min-height:340px;
+.rl-h{margin:0 0 24px;text-align:center;font-size:var(--s4);line-height:1.1;letter-spacing:-.03em;font-weight:600;color:var(--ink)}
+.rl{position:relative;display:flex;gap:8px;overflow:hidden;border-radius:14px;outline:none;min-height:340px;
   border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,var(--paper));
   box-shadow:inset 0 2px 0 color-mix(in srgb,#fff 70%,transparent)}
 html[data-theme=dark] .rl{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
@@ -19,31 +19,31 @@ html[data-theme=dark] .rl-cell{box-shadow:0 1px 2px rgba(0,0,0,.3),inset 0 1px 0
   box-shadow:0 1px 1px -.5px rgba(0,0,0,.18),0 4px 3px -1.7px rgba(0,0,0,.17),0 11px 8px -2.8px rgba(0,0,0,.15),0 33px 23px -4px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.6)}
 html[data-theme=dark] .rl-feat{outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
 .rl-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.rl-feat>span{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:600;color:var(--ink2)}
+.rl-feat>span{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--s4);font-weight:600;color:var(--ink2)}
 .rl-desat{position:absolute;inset:0;z-index:2;background:#fff;mix-blend-mode:saturation;pointer-events:none}
 .rl-sheen{position:absolute;inset:0;z-index:3;filter:blur(6px);mix-blend-mode:overlay;pointer-events:none;
   background:linear-gradient(220.99deg,rgba(108,92,255,0) 32%,#6c5cff 41%,#adb1ff 47%,rgba(130,189,237,.57) 54%,rgba(130,189,237,0) 65%)}
-.rl-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:34px 30px 28px 14px}
-.rl-top{display:flex;flex-direction:column;gap:10px}
+.rl-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:32px 32px 32px 16px}
+.rl-top{display:flex;flex-direction:column;gap:8px}
 .rl-mark{width:44px;height:44px;fill:color-mix(in srgb,var(--ink2) 45%,transparent)}
 .rl-stage{position:relative;max-width:560px;overflow:hidden}
 .rl-size{visibility:hidden}
 .rl-text{position:absolute;inset:0 0 auto 0;will-change:transform,opacity}
-.rl-q{margin:0;font-size:clamp(16px,1.45vw,19px);font-weight:500;line-height:1.45;letter-spacing:-.015em;color:var(--ink)}
-.rl-a{margin:18px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14px;line-height:1.3;color:var(--ink2)}
+.rl-q{margin:0;font-size:var(--s2);font-weight:500;line-height:1.45;letter-spacing:-.015em;color:var(--ink)}
+.rl-a{margin:16px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:var(--s2);line-height:1.3;color:var(--ink2)}
 .rl-a b{font-weight:600;color:var(--ink)}
-.rl-role{font-size:13px}
+.rl-role{font-size:var(--s1)}
 .rl-li{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);color:var(--ink2);transition:color .2s,border-color .2s,transform .2s}
 .rl-li svg{width:13px;height:13px;fill:currentColor}
 .rl-li:hover{color:#0a66c2;border-color:#0a66c2;transform:translateY(-1px)}
-.rl-ctl{display:flex;align-items:center;gap:6px;margin-top:24px}
+.rl-ctl{display:flex;align-items:center;gap:4px;margin-top:24px}
 .rl-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;cursor:pointer;color:var(--ink);background:none;
   border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);transition:opacity .2s,transform .2s cubic-bezier(.22,1,.36,1)}
 .rl-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .rl-btn:hover:enabled{transform:scale(1.08)}.rl-btn:active:enabled{transform:scale(.94)}
 .rl-btn:disabled{opacity:.4;cursor:default}
 .rl-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.rl-count{margin-left:8px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.rl-count{margin-left:8px;font-size:var(--s1);color:var(--ink2);font-variant-numeric:tabular-nums}
 /* letter-by-letter rise, and the old block lifting out */
 .rl-w{display:inline-block;white-space:nowrap}
 .rl-text .rl-c{display:inline-block;opacity:0;transform:translateY(.45em);animation:rl-rise .42s cubic-bezier(.22,1,.36,1) forwards}
@@ -55,15 +55,15 @@ html[data-theme=dark] .rl-feat{outline:1px solid rgba(255,255,255,.1);outline-of
 @keyframes rl-fade{to{opacity:1}}
 @keyframes rl-exit{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px)}}
 /* footer: the page's own contact links, back under everything */
-.mfoot{box-sizing:content-box;max-width:calc(var(--dk-cw,280px) * 3 + 56px);margin:72px auto 0;padding:26px 24px 150px;border-top:1px dashed var(--line);
-  display:flex;flex-direction:column;gap:14px}
+.mfoot{box-sizing:content-box;max-width:calc(var(--dk-cw,280px) * 3 + 56px);margin:72px auto 0;padding:24px 24px 152px;border-top:1px dashed var(--line);
+  display:flex;flex-direction:column;gap:16px}
 .mfoot .links{display:flex!important}
-.mfoot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:13px;color:var(--ink2)}
+.mfoot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:var(--s1);color:var(--ink2)}
 .mfoot-row a{color:inherit;text-decoration:none}.mfoot-row a:hover{color:var(--ink)}
 @media (max-width:760px){
   .rl{flex-direction:column}
   .rl-reel{width:100%;height:224px}
-  .mfoot{padding:22px 16px 130px}
-  .rl-body{padding:24px 20px 26px}
+  .mfoot{padding:24px 16px 128px}
+  .rl-body{padding:24px 16px 24px}
 }
 @media (prefers-reduced-motion:reduce){.rl-col{transition:none!important}}

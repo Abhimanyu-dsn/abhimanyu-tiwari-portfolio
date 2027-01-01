@@ -1,0 +1,174 @@
+/* Design pass (Jan 2027), loaded last on the homepage and every case page.
+   - Type: four sizes only (minimal.css :root): --s1 12 labels · --s2 16 reading · --s3 24 sub-heads · --s4 40-64 display.
+   - Spacing: margins, paddings and gaps sit on the 8-point grid (4 as the half step).
+   - Colour: paper, ink, a second ink for supporting text, hairlines; colour itself comes from the work (the screens)
+     and, on a case page, that project's single accent. Nothing else is tinted.
+   - Liquid glass: one material for every surface that floats over the page (bar, cards, panels, menus, popups):
+     a translucent, blurred, slightly saturated layer with a bright top edge and a soft shadow, over a quiet light field. */
+
+/* ---------- tokens ---------- */
+:root{
+  --gut:clamp(24px,4vw,56px);
+  --r-lg:24px;--r-md:16px;--r-sm:8px;
+  --glass-bg:rgba(255,255,255,.52);
+  --glass-bg-strong:rgba(255,255,255,.72);
+  --glass-edge:rgba(255,255,255,.78);
+  --glass-line:rgba(21,21,19,.08);
+  --glass-shine:linear-gradient(160deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.35) 100%);
+  --glass-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(21,21,19,.04) inset,0 24px 48px -24px rgba(40,34,20,.22),0 2px 8px rgba(40,34,20,.06);
+  --glass-blur:blur(24px) saturate(180%);
+  --field-1:rgba(226,214,190,.75);--field-2:rgba(196,210,226,.6);--field-3:rgba(214,224,208,.55);
+}
+:root[data-theme="dark"]{
+  --glass-bg:rgba(34,34,31,.5);
+  --glass-bg-strong:rgba(30,30,28,.78);
+  --glass-edge:rgba(255,255,255,.14);
+  --glass-line:rgba(241,239,232,.1);
+  --glass-shine:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 36%,rgba(255,255,255,0) 74%,rgba(255,255,255,.06) 100%);
+  --glass-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 24px 48px -24px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.3);
+  --field-1:rgba(120,96,60,.28);--field-2:rgba(60,84,120,.28);--field-3:rgba(70,96,76,.22);
+}
+
+/* ---------- the light field the glass sits on ---------- */
+body.ed,body.case{background:var(--paper)!important}
+body.ed::before,body.case::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(40vmax 32vmax at 12% 8%,var(--field-1),transparent 70%),
+    radial-gradient(44vmax 36vmax at 92% 30%,var(--field-2),transparent 70%),
+    radial-gradient(40vmax 34vmax at 30% 96%,var(--field-3),transparent 70%)}
+body.ed,body.case{isolation:isolate}
+
+/* ---------- the glass material ---------- */
+.bar,.fw,.soon,.mw a,.xp-list,
+.case main.sheet,.cs-index .ix-panel,.cs-index .ix-btn,.case .back,.case .case-theme,.soon-stage,.soon-x,.ed .theme{
+  background:var(--glass-bg)!important;
+  -webkit-backdrop-filter:var(--glass-blur)!important;backdrop-filter:var(--glass-blur)!important;
+  border:1px solid var(--glass-edge)!important;
+  box-shadow:var(--glass-shadow)!important}
+.fw,.soon,.mw a,.xp-list,.case main.sheet,.soon-stage{position:relative}
+.fw::after,.soon::after,.mw a::after,.xp-list::after,.case main.sheet::after,.soon-stage::after{
+  content:""!important;display:block!important;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:var(--glass-shine)!important;mix-blend-mode:soft-light}
+@media (prefers-reduced-transparency:reduce){
+  .bar,.fw,.soon,.mw a,.xp-list,.case main.sheet,.cs-index .ix-panel,.cs-index .ix-btn,.case .back,.case .case-theme,.soon-stage,.soon-x,.ed .theme{
+    background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* ---------- homepage ---------- */
+/* floating bar: a glass capsule */
+.bar{position:sticky;top:16px;width:var(--wrap);margin:16px auto 0;height:64px;padding:0 8px 0 16px;border-radius:999px;gap:32px}
+.bar.is-scrolled{border-bottom-color:var(--glass-edge)!important}
+.bar-nav a{font-size:var(--s1);font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.ed .theme{border-radius:999px}
+
+/* hierarchy: the name and the project names are the display size; section titles step down to sub-heads */
+.hero{padding:96px 0 96px}
+.hero-name{font:400 var(--s4)/.9 var(--f-serif)!important}
+.hero-line{font:400 var(--s3)/1.2 var(--f-serif)!important;max-width:18ch}
+.ed .sec-head h2,.ed .rl-h,.ed .lt-h{font:400 var(--s3)/1.1 var(--f-serif)!important}
+.sec,.ed #words,.ed #letter{padding:96px 0}
+.ed #work{padding-top:48px}
+
+/* featured cards: one glass card holding the screens and the text */
+.fw-list{gap:48px}
+.fw{padding:16px;border-radius:var(--r-lg)}
+.fw>:not(.fw-link){position:relative;z-index:1}
+.fw-link{inset:0;border-radius:var(--r-lg);z-index:3!important}
+.plate-in{border-radius:var(--r-md)}
+.plate figcaption{margin:16px 8px 0}
+.fw-body{padding:24px 8px 8px;margin-top:0;column-gap:40px}
+.fw h3{font:400 var(--s4)/.95 var(--f-serif)!important}
+.fw-title{gap:0}
+/* each card lists the sections of its case study, each linked to its section */
+.fw-secs{grid-column:1 / -1;position:relative;z-index:4;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--glass-line)}
+.fw-secs p{margin:0 0 8px;font:500 var(--s1)/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.fw-secs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.fw-secs a{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:999px;font-size:var(--s1);line-height:1.3;color:var(--ink);text-decoration:none;
+  background:var(--glass-bg-strong);box-shadow:0 0 0 1px var(--glass-line);transition:box-shadow .2s,background .2s}
+.fw-secs a:hover{box-shadow:0 0 0 1px var(--ink)}
+.fw-secs a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fw-body .fw-go{grid-column:2}
+
+/* coming soon: one glass panel, rows without numbers */
+.soon{margin-top:48px;padding:24px;border-radius:var(--r-lg);border-top:1px solid var(--glass-edge)!important}
+.soon>*{position:relative;z-index:1}
+.soon-h{padding:0}
+.soon-list li{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;column-gap:24px;padding:24px 0}
+.soon-list li:last-child{border-bottom:0}
+.soon-list h3{font:400 var(--s3)/1.1 var(--f-serif)!important}
+.soon-list p{font-size:var(--s2)}
+@media(max-width:700px){.soon-list li{grid-template-columns:minmax(0,1fr) auto}.soon-list p{grid-column:1 / -1;grid-row:2}.soon-tag{grid-column:2;grid-row:1}}
+
+/* experiments: glass cards */
+.mw-list{gap:24px}
+.mw a{padding:8px 8px 24px;border-radius:var(--r-lg);height:100%;box-sizing:border-box}
+.mw a>*{position:relative;z-index:1}
+.mw-img{border-radius:var(--r-md);margin-bottom:16px}
+.mw-label,.mw b,.mw-desc{padding:0 8px}
+.mw b{font-size:var(--s3)!important}
+
+/* experience: one glass panel */
+.xp-list{padding:8px 24px;border-radius:var(--r-lg)}
+.xp-list>*{position:relative;z-index:1}
+.xp-list li:last-child{border-bottom:0!important}
+.xp-list b,.xp-list .xp-soon{font-size:var(--s3)!important}
+
+/* footer: the address never overflows */
+.foot-mail{font-size:var(--s4)!important;overflow-wrap:anywhere;line-height:1}
+
+/* ---------- case pages ---------- */
+body.case .case main.sheet,.case main.sheet{border-radius:32px!important}
+.case main.sheet::before{border-radius:32px 32px 0 0!important}
+.case main.sheet::after{z-index:0}
+.case main.sheet>*{position:relative;z-index:1}
+.case .cs-head h1{font:400 var(--s4)/1 var(--f-serif)!important}
+.case .cs h2,.case .cs-foot h2{font-size:var(--s3)!important;line-height:1.15!important}
+.case .lede{font-size:var(--s3)!important;line-height:1.35}
+.cs-sum p{font-size:var(--s3)!important}
+.sheet>.cs+.cs,.sheet>.pane+.cs,.sheet>.cs+.pane{border-top-color:var(--glass-line)!important}
+.case .back{border-radius:999px!important}
+.case .case-theme{border-radius:999px!important;padding:4px}
+/* section index without numbers */
+.cs-index a{grid-template-columns:1fr;font-size:var(--s2)!important}
+.cs-index a::before{display:none!important}
+.cs-index a[aria-current="true"]{box-shadow:inset 2px 0 0 var(--acc,var(--ink));padding-left:8px}
+.cs-index .ix-panel{border-radius:var(--r-lg);padding:16px 24px!important}
+@media(min-width:1320px){.cs-index .ix-panel{padding:16px 24px!important}}
+.cs-index .ix-btn{color:var(--ink)!important;border-radius:999px!important}
+
+/* ---------- coming soon popup: the glass is the panel inside the dialog (a blurred dialog would trap the ash canvas) ---------- */
+.soon-dlg{background:transparent!important;box-shadow:none!important;overflow:visible}
+.soon-stage{border-radius:32px;overflow:hidden}
+.soon-stage>*{position:relative;z-index:1}
+.soon-x{border-radius:999px!important;z-index:5!important}
+.soon-card{background:transparent!important}
+.soon-card h2{font:400 var(--s4)/.95 var(--f-serif)!important}
+.soon-more a{grid-template-columns:96px minmax(0,1fr) 16px!important}
+.sm-t b{font-size:var(--s3)!important}
+.sm-t span{font-size:var(--s2)!important}
+@media(max-width:560px){.soon-more a{grid-template-columns:72px minmax(0,1fr) 16px!important}}
+
+/* ordinal counters on step lists go too (numbering removed across the site) */
+.case .loop li span::before{content:none!important;display:none!important}
+.case .loop li span{padding-left:16px!important}
+
+/* kind words: the reel sits in the same glass */
+.ed #words > .rl{background:var(--glass-bg)!important;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)!important;border-radius:var(--r-lg)!important}
+
+/* small screens: the capsule keeps the name and the theme switch; the section links live in the page */
+@media(max-width:700px){
+  .bar{gap:16px;padding:0 8px 0 16px;height:56px;top:8px;margin-top:8px}
+  .bar-nav{display:none!important}
+  .bar-name{display:flex!important}
+  .bar-name span{display:inline!important}
+  .hero{padding:64px 0}
+  .fw{padding:8px}
+  .fw-body{padding:16px 8px 8px}
+  .fw-body .fw-go{grid-column:1}
+  .soon,.xp-list{padding:8px 16px}
+}
+.theme button{padding:4px!important}
+.hero-name em{padding-left:32px!important}
+@media(max-width:700px){.hero-name em{padding-left:16px!important}}
+.bar .theme{margin-left:auto}
+@media(max-width:700px){.eyebrow{flex-direction:column;align-items:flex-start;gap:8px}.eyebrow span+span::before{display:none}}

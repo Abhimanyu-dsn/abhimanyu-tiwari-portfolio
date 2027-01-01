@@ -31,7 +31,7 @@
       <div class="soon-more" aria-live="polite"><div>
         <p class="soon-k">Other projects</p>
         <ul>${live.map((p, i) => `<li><a href="${esc(p.href)}">
-          <img src="${esc(p.img)}" alt="" loading="lazy"><span class="sm-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <img src="${esc(p.img)}" alt="" loading="lazy">
           <span class="sm-t"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></span>${arrow}</a></li>`).join('')}</ul>
       </div></div>
     </div>`;
