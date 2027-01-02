@@ -69,3 +69,17 @@ a.watch.cta:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 }
 @media(prefers-reduced-motion:reduce){.pz{transition:none}.pz-stage{transition:none}}
 .hero-pz .hero-copy{align-self:flex-start;grid-column:auto;grid-row:auto}
+
+/* No stage: the particles and their words sit directly on the page (Abhi, 2 Jan 2027) */
+.pz{background:none!important;box-shadow:none!important;border-radius:0;padding:0;overflow:visible;color:var(--ink);min-height:520px}
+.pz::after{display:none}
+.pz-name{color:var(--ink)}
+.pz-line{color:var(--ink2)}
+.pz-details{border-top-color:var(--line)}
+.pz-details li{color:var(--ink2)}
+.pz-details li::before{background:var(--pz-c)}
+.pz-name::before{box-shadow:none}
+.pz-info:hover .pz-name{color:var(--ink)}
+.pz-info:hover .pz-line,.pz-info:hover .pz-details li{color:var(--ink)}
+.pz-nogl .pz-visual{background:none}
+@media(max-width:700px){.pz{padding:0;min-height:0}}

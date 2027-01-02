@@ -17,7 +17,12 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const HOLD = 15, MORPH = 2.8, LOOP_MORPH = 3.8, ARRIVE = 3.2;
-  const COLORS = [[0.62, 0.42, 1.0], [0.24, 0.55, 1.0], [1.0, 0.64, 0.24], [0.14, 0.83, 0.6]];   // purple, blue, amber, emerald
+  // No stage behind the particles: they sit on the page itself. On dark paper they glow (additive light);
+  // on light paper they are drawn as deeper ink of the same hues, blended normally, so they stay visible.
+  const COLORS_DARK = [[0.62, 0.42, 1.0], [0.24, 0.55, 1.0], [1.0, 0.64, 0.24], [0.14, 0.83, 0.6]];    // purple, blue, amber, emerald
+  const COLORS_LIGHT = [[0.42, 0.2, 0.92], [0.1, 0.36, 0.88], [0.85, 0.42, 0.02], [0.02, 0.56, 0.38]];
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+  let COLORS = isDark() ? COLORS_DARK : COLORS_LIGHT;
   const CSSCOL = ['#9d6bff', '#3d8bff', '#ffa53d', '#22d39a'];
 
   /* ---------- the info panel ---------- */
@@ -164,7 +169,7 @@
   uniform vec4 uFrom; uniform float uFromS; uniform vec4 uTo; uniform float uToS;
   uniform float uT; uniform float uTravel; uniform float uTime; uniform float uMotion;
   uniform vec2 uRot; uniform vec2 uScale; uniform float uSize; uniform float uHalo;
-  uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uPtr;
+  uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uPtr; uniform vec3 uSpark;
   varying vec3 vCol; varying float vA;
   const float PI = 3.14159265;
   vec3 scatter(){ vec3 d = normalize(vec3(aSeed.y - .5, aSeed.z - .5, aSeed.w - .5) + 1e-4); return d * (1.3 + aSeed.x * 1.6); }
@@ -221,14 +226,14 @@
     float extra = mix(ea, eb, e);
     float depth = clamp(0.55 + p.z * 0.45, 0.25, 1.0);
     float sparkle = step(0.93, aSeed.z);
-    vCol = mix(mix(uColA, uColB, smoothstep(0.15, 0.85, uT)), vec3(1.0), sparkle * 0.55 + near * 0.3);
+    vCol = mix(mix(uColA, uColB, smoothstep(0.15, 0.85, uT)), uSpark, sparkle * 0.55 + near * 0.3);
     vA = clamp((0.42 + 0.35 * aSeed.y) * depth * (1.0 + extra) * (1.0 + near * 0.6), 0.0, 1.0);
     gl_PointSize = max(1.0, uSize * (0.55 + aSeed.z * 1.25) * persp * uHalo);
   }`;
   const FRAG = `
   precision mediump float;
-  varying vec3 vCol; varying float vA; uniform float uHaloA;
-  void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); a *= a; float k = a * vA * uHaloA; gl_FragColor = vec4(vCol * k, k * 0.5); }`;
+  varying vec3 vCol; varying float vA; uniform float uHaloA; uniform float uGain;
+  void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); a *= a; float k = min(1.0, a * vA * uHaloA * uGain); gl_FragColor = vec4(vCol * k, k); }`;
 
   const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : (console.warn(gl.getShaderInfoLog(sh)), null); };
   const vs = mk(gl.VERTEX_SHADER, VERT), fs = mk(gl.FRAGMENT_SHADER, FRAG);
@@ -239,15 +244,25 @@
   gl.useProgram(prog);
   const attr = (name, data, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
   P.forEach((arr, k) => attr('aP' + k, arr, 3)); attr('aSeed', SEED, 4); attr('aFx', FX, 4);
-  const U = {}; ['uFrom', 'uFromS', 'uTo', 'uToS', 'uT', 'uTravel', 'uTime', 'uMotion', 'uRot', 'uScale', 'uSize', 'uHalo', 'uHaloA', 'uColA', 'uColB', 'uPtr'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  const U = {}; ['uFrom', 'uFromS', 'uTo', 'uToS', 'uT', 'uTravel', 'uTime', 'uMotion', 'uRot', 'uScale', 'uSize', 'uHalo', 'uHaloA', 'uColA', 'uColB', 'uPtr', 'uSpark', 'uGain'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
+  function theme() {
+    const dark = isDark(); COLORS = dark ? COLORS_DARK : COLORS_LIGHT;
+    if (dark) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);   // glow vs ink
+    gl.uniform3fv(U.uSpark, dark ? [1, 1, 1] : [0.08, 0.07, 0.12]);
+    halo = dark ? [4.5, 0.07] : [3.2, 0.035];
+    gl.uniform1f(U.uGain, dark ? 1.0 : 1.8);
+  }
+  let halo = [4.5, 0.07];
+  theme();
+  new MutationObserver(() => { theme(); if (!running) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   let W = 0, H = 0, dpr = 1;
   function size() {
     const r = canvas.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
-    const unit = Math.min(W, H) * (W < 480 ? 0.34 : 0.4);
+    const unit = Math.min(W, H) * (W < 480 ? 0.36 : 0.46);
     gl.uniform2f(U.uScale, unit * 2 / W, unit * 2 / H);
     gl.uniform1f(U.uSize, Math.max(1.2, unit / 180) * 1.6 * dpr);
   }
@@ -259,7 +274,7 @@
   const host = fig.querySelector('.pz-visual');
   host.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    const r = canvas.getBoundingClientRect(), unit = Math.min(W, H) * (W < 480 ? 0.34 : 0.4);
+    const r = canvas.getBoundingClientRect(), unit = Math.min(W, H) * (W < 480 ? 0.36 : 0.46);
     ptr = { x: (e.clientX - r.left - W / 2) / unit, y: -(e.clientY - r.top - H / 2) / unit, on: 1 };
   });
   host.addEventListener('pointerleave', () => { ptr.on = 0; });
@@ -297,7 +312,7 @@
   function draw() {
     uniforms();
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(U.uHalo, 4.5); gl.uniform1f(U.uHaloA, 0.07); gl.drawArrays(gl.POINTS, 0, N);   // glow
+    gl.uniform1f(U.uHalo, halo[0]); gl.uniform1f(U.uHaloA, halo[1]); gl.drawArrays(gl.POINTS, 0, N);   // glow
     gl.uniform1f(U.uHalo, 1.0); gl.uniform1f(U.uHaloA, 1.0); gl.drawArrays(gl.POINTS, 0, N);    // cores
   }
 
