@@ -58,7 +58,7 @@ body{padding-bottom:120px}
 .fan-i:focus-visible{outline:none}
 .fan-i:focus-visible .fan-card{box-shadow:0 0 0 2.5px var(--tile-ink),0 12px 26px rgba(0,0,0,.28)}
 .fan-lbl{position:absolute;top:50%;right:calc(100% + 10px);translate:0 -50%;white-space:nowrap;padding:4px 10px;border-radius:7px;
- font:500 12.5px/1.3 'Geist',system-ui,sans-serif;color:#fff;background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+ font:500 12.5px/1.3 var(--f-sans);color:#fff;background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .fan[data-lbl="right"] .fan-lbl{right:auto;left:calc(100% + 10px)}
 /* card kinds */
 .f-thumb .fan-card{width:128px;aspect-ratio:16/10}
@@ -78,7 +78,7 @@ body{padding-bottom:120px}
 .f-photo .fan-card{border-radius:18px}
 .f-photo .me{display:block;width:124px;height:124px;object-fit:cover;object-position:center 20%}
 .f-clock .fan-card{width:200px;padding:16px 18px;text-align:left}
-.clock-card b{display:block;font:600 40px/1 'Geist',system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock-card b{display:block;font:600 40px/1 var(--f-sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .clock-card small{display:block;margin-top:6px;font-size:13px;color:color-mix(in srgb,var(--tile-ink) 70%,transparent)}
 @media(max-width:560px){
  .dock{bottom:10px}.dock-glass{gap:5px;padding:6px 7px;border-radius:20px}
@@ -117,7 +117,7 @@ body{padding-bottom:120px}
 
 /* stack heading: continues the curve one slot above the top card, arrives last */
 .fan-h{position:absolute;left:0;bottom:0;white-space:nowrap;pointer-events:none;z-index:3;
- padding:6px 13px;border-radius:10px;font:600 14px/1.2 'Geist',system-ui,sans-serif;letter-spacing:-.01em;color:var(--tile-ink);
+ padding:6px 13px;border-radius:10px;font:600 14px/1.2 var(--f-sans);letter-spacing:-.01em;color:var(--tile-ink);
  background:color-mix(in srgb,var(--tile) 94%,transparent);box-shadow:0 8px 20px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.18);
  opacity:0;transform:translate(-50%,16px) scale(.3);transform-origin:50% 100%;transition:transform .22s ease-in,opacity .18s}
 .dk-item.open .fan-h{opacity:1;

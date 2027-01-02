@@ -201,7 +201,7 @@ body.case .case main.sheet,.case main.sheet{border-radius:32px!important}
 .xp-list li:last-child{border-bottom:1px solid var(--line)!important}
 
 /* 5. Case summaries read as supporting lines; on phones the cover comes first */
-.cs-sum p{font:400 var(--s2)/1.5 var(--f-sans,'Geist',system-ui,sans-serif)!important}
+.cs-sum p{font:400 var(--s2)/1.5 var(--f-sans,var(--f-sans))!important}
 @media(max-width:760px){
   .intro-pane{display:flex;flex-direction:column}
   .intro-pane .cover{order:2;margin-bottom:24px}

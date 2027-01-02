@@ -26,7 +26,7 @@
 .soon-more svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.6;transition:translate .25s}
 .soon-more a:hover svg,.soon-more a:focus-visible svg{translate:3px -3px}
 .soon-more a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.soon-ash{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
+
 /* reduced motion: the card and the suggestions are stacked, nothing burns */
 .is-still>*{grid-area:auto}
 .is-still .soon-card{padding-bottom:8px}
